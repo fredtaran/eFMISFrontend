@@ -52,8 +52,8 @@ const getRoles = async () => {
             })
         } else {
             Swal.fire({
-                title: "Something went wrong",
-                text: "Please contact your system administrator. Thank you.",
+                title: err.response.statusText,
+                text: err.response.data.message,
                 icon: "error"
             })
         }
@@ -111,19 +111,11 @@ const deleteRole = (id) => {
                 })
             } catch (err) {
                 console.log(err)
-                if (err.response.status == 403) {
-                    Swal.fire({
-                        title: err.response.statusText,
-                        text: err.response.data.message,
-                        icon: "error"
-                    })
-                } else {
-                    Swal.fire({
-                        title: "Something went wrong",
-                        text: "Please contact your system administrator. Thank you.",
-                        icon: "error"
-                    })
-                }
+                Swal.fire({
+                    title: err.response.statusText,
+                    text: err.response.data.message,
+                    icon: "error"
+                })
             }
         }
         Swal.hideLoading()

@@ -12,7 +12,7 @@ const store = useUserStore()
 
 // Initialize props
 const props = defineProps({
-    isAddSectionOpen: {
+    isAddFundSourceOpen: {
         type: Boolean,
         required: true
     }
@@ -161,7 +161,7 @@ onMounted(() => {
                 </div>
                 <!-- End section shorthand name -->
 
-                <!-- Section name -->
+                <!-- Division -->
                 <div class="mt-2">
                     <label for="name" class="block mb-1 text-md font-bold text-gray-600">Division</label>
                     <div class="relative">
@@ -175,7 +175,7 @@ onMounted(() => {
                     <span class="text-sm text-red-700 font-italic mb-5" v-for="error in v$.division.$errors"
                         :key="error.$uid">{{ error.$message }}</span>
                 </div>
-                <!-- End section name -->
+                <!-- End division -->
 
                 <div class="flex gap-3 mt-3">
                     <button type="submit"

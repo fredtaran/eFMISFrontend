@@ -75,19 +75,11 @@ const getDivisions = async () => {
         })
     } catch (err) {
         console.log(err)
-        if (err.response.status == 403) {
-            Swal.fire({
-                title: err.response.statusText,
-                text: err.response.data.message,
-                icon: "error"
-            })
-        } else {
-            Swal.fire({
-                title: "Something went wrong",
-                text: "Please contact your system administrator. Thank you.",
-                icon: "error"
-            })
-        }
+        Swal.fire({
+            title: err.response.statusText,
+            text: err.response.data.message,
+            icon: "error"
+        })
     }
 }
 
@@ -141,9 +133,9 @@ watch(() => props.isUpdateSectionOpen, async () => {
                     'Authorization': 'Bearer ' + store.user.token
                 }
             }).then((response) => {
-                formData.name       = response.data.data.name
-                formData.shorthand  = response.data.data.shorthand
-                formData.division   = response.data.data.division_id
+                formData.name = response.data.data.name
+                formData.shorthand = response.data.data.shorthand
+                formData.division = response.data.data.division_id
             })
         } catch (err) {
             console.log(err)

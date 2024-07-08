@@ -53,8 +53,8 @@ const getLineItems = async () => {
     } catch (err) {
         console.log(err)
         Swal.fire({
-            title: "Something went wrong",
-            text: "Please contact your system administrator. Thank you.",
+            title: err.response.statusText,
+            text: err.response.data.message,
             icon: "error"
         })
     }
@@ -112,8 +112,8 @@ const deleteLineItem = (id) => {
             } catch (err) {
                 console.log(err)
                 Swal.fire({
-                    title: "Something went wrong",
-                    text: "Please contact your system administrator. Thank you.",
+                    title: err.response.statusText,
+                    text: err.response.data.message,
                     icon: "error"
                 })
             }
@@ -131,7 +131,8 @@ onMounted(() => {
 
 <template>
     <AddLineItem :is-add-line-item-open="isAddLineItemModalOpen" @close="closeAddLineItemModal"></AddLineItem>
-    <UpdateLineItem :is-update-line-item-open="isUpdateLineItemModalOpen" :line-item-id="lineItemId" @close="closeUpdateLineItemModal"></UpdateLineItem>
+    <UpdateLineItem :is-update-line-item-open="isUpdateLineItemModalOpen" :line-item-id="lineItemId"
+        @close="closeUpdateLineItemModal"></UpdateLineItem>
 
     <SuperadminNavAndSidebar>
         <h1 class="text-2xl font-bold mb-1">

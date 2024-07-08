@@ -10,6 +10,13 @@ import { useUserStore } from '@/store'
 onMounted(() => {
     initDrawers();
     initDropdowns();
+
+    // Assigned the name from the store to the name variable
+    if (store.user.user.middlename == null || store.user.user.middlename == "" || store.user.user.middlename == undefined) {
+        name.value = `${store.user.user.firstname} ${store.user.user.lastname}`
+    } else {
+        name.value = `${store.user.user.firstname} ${store.user.user.middlename[0] + "."} ${store.user.user.lastname}`
+    }
 })
 
 // Initialize store and router
@@ -136,15 +143,15 @@ const logout = async () => {
                     <RouterLink :to="{ name: 'superadmin-line-items' }"
                         class="flex items-center p-2 text-gray-900 font-bold rounded-lg hover:bg-gray-100 group">
                         <v-icon class="text-lg">mdi-credit-card</v-icon>
-                        <span class="ms-3">Line Items</span>
+                        <span class="ms-3">Line Item</span>
                     </RouterLink>
                 </li>
 
                 <li>
-                    <RouterLink :to="{ name: '' }"
+                    <RouterLink :to="{ name: 'superadmin-fund-sources' }"
                         class="flex items-center p-2 text-gray-900 font-bold rounded-lg hover:bg-gray-100 group">
                         <v-icon class="text-lg">mdi-cash</v-icon>
-                        <span class="ms-3">Fund Sources</span>
+                        <span class="ms-3">Fund Source</span>
                     </RouterLink>
                 </li>
 
