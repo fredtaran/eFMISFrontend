@@ -76,7 +76,7 @@ const updateRole = async () => {
             Swal.fire({
                 title: "Something went wrong",
                 text: "Please contact your system administrator. Thank you.",
-                icon: "warning"
+                icon: "error"
             })
         }
     }
@@ -102,7 +102,7 @@ watch(() => props.isUpdateRoleOpen, async () => {
             Swal.fire({
                 title: "Something went wrong",
                 text: "Please contact your system administrator. Thank you.",
-                icon: "warning"
+                icon: "error"
             })
         }
     }

@@ -164,7 +164,7 @@ onMounted(() => {
                         </td>
 
                         <td>
-                            {{ props.item.division.name || "-" }}
+                            {{ props.item.division? props.item.division.name : "-" }}
                         </td>
 
                         <td>

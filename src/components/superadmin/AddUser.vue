@@ -102,7 +102,7 @@ const saveUser = async () => {
             Swal.fire({
                 title: "Something went wrong",
                 text: "Please contact your system administrator. Thank you.",
-                icon: "warning"
+                icon: "error"
             })
         }
     }
@@ -136,7 +136,7 @@ watch(() => props.isAddUserOpen, async () => {
             Swal.fire({
                 title: "Something went wrong",
                 text: "Please contact your system administrator. Thank you.",
-                icon: "warning"
+                icon: "error"
             })
         }
     }

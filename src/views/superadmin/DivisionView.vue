@@ -28,7 +28,7 @@ const headers = ref([
     {
         align: 'center',
         key: 'shorthand',
-        title: 'Code',
+        title: 'Shorthand',
     },
     {
         align: 'center',

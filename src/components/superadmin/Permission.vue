@@ -48,7 +48,7 @@ const getPermissions = async () => {
         Swal.fire({
             title: "Something went wrong",
             text: "Please contact your system administrator. Thank you.",
-            icon: "warning"
+            icon: "error"
         })
     }
     isFetchingData.value = false

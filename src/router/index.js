@@ -6,6 +6,7 @@ import { useUserStore } from '@/store'
 import SuperadminDashboardView from '@/views/superadmin/SuperadminDashboardView.vue'
 import AssignPermissionView from '@/views/superadmin/AssignPermissionView.vue'
 import DivisionView from '@/views/superadmin/DivisionView.vue'
+import SectionView from '@/views/superadmin/SectionView.vue'
 import LineItemsView from '@/views/superadmin/LineItemsView.vue'
 
 const router = createRouter({
@@ -40,6 +41,12 @@ const router = createRouter({
       path: '/superadmin/divisions',
       name: 'superadmin-divisions',
       component: DivisionView,
+      meta: { requiresAuth: true, roles: ['superadmin'] }
+    },
+    {
+      path: '/superadmin/sections',
+      name: 'superadmin-sections',
+      component: SectionView,
       meta: { requiresAuth: true, roles: ['superadmin'] }
     },
     {

@@ -44,11 +44,19 @@ const getRoles = async () => {
             roles.value = response.data.data
         })
     } catch (err) {
-        Swal.fire({
-            title: "Something went wrong",
-            text: "Please contact your system administrator. Thank you.",
-            icon: "warning"
-        })
+        if (err.response.status == 403) {
+            Swal.fire({
+                title: err.response.statusText,
+                text: err.response.data.message,
+                icon: "error"
+            })
+        } else {
+            Swal.fire({
+                title: "Something went wrong",
+                text: "Please contact your system administrator. Thank you.",
+                icon: "error"
+            })
+        }
     }
     isFetchingData.value = false
 }
@@ -71,6 +79,55 @@ const closeUpdateRole = () => {
     isUpdateRoleOpen.value = false
     roleId.value = 0
     getRoles()
+}
+
+const deleteRole = (id) => {
+    Swal.fire({
+        title: "Are you sure?",
+        text: "You won't be able to revert this!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, delete it!"
+    }).then(async (result) => {
+        Swal.showLoading()
+        if (result.isConfirmed) {
+            try {
+                await apiClient.get('/sanctum/csrf-cookie')
+                await apiClient.delete(`/api/roles/${id}`, {
+                    headers: {
+                        'Accept': 'application/json',
+                        'Authorization': 'Bearer ' + store.user.token
+                    }
+                }).then((response) => {
+                    Swal.fire({
+                        title: "Deleted!",
+                        text: "Role has been deleted.",
+                        icon: "success"
+                    }).then(() => {
+                        getLineItems()
+                    })
+                })
+            } catch (err) {
+                console.log(err)
+                if (err.response.status == 403) {
+                    Swal.fire({
+                        title: err.response.statusText,
+                        text: err.response.data.message,
+                        icon: "error"
+                    })
+                } else {
+                    Swal.fire({
+                        title: "Something went wrong",
+                        text: "Please contact your system administrator. Thank you.",
+                        icon: "error"
+                    })
+                }
+            }
+        }
+        Swal.hideLoading()
+    });
 }
 
 // onMounted
@@ -123,7 +180,8 @@ onMounted(() => {
                         <td class="flex justify-center items-center">
                             <button type="button"
                                 class="p-2 mx-2 bg-[#42A5F5] rounded-full border-none text-white hover:border hover:shadow-lg hover:bg-[#0D47A1] hover:shadow-[#0D47A1] transition duration-150 ease-in-out"
-                                title="Assign Permission" @click.prevent="$router.push({ name: 'superadmin-permission', params: { roleId: props.item.id }})">
+                                title="Assign Permission"
+                                @click.prevent="$router.push({ name: 'superadmin-permission', params: { roleId: props.item.id } })">
                                 <v-icon dark>mdi-key-plus</v-icon>
                             </button>
 
@@ -135,7 +193,7 @@ onMounted(() => {
 
                             <button type="button"
                                 class="p-2 mx-2 bg-[#EF5350] rounded-full border-none text-white hover:border hover:shadow-lg hover:bg-[#B71C1C] hover:shadow-[#B71C1C] transition duration-150 ease-in-out"
-                                title="Delete">
+                                title="Delete" @click.prevent="deleteRole(props.item.id)">
                                 <v-icon dark>mdi-trash-can</v-icon>
                             </button>
                         </td>

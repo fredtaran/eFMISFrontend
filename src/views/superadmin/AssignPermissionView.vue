@@ -48,7 +48,7 @@ const getRoleDetails = async () => {
         Swal.fire({
             title: "Something went wrong",
             text: "Please contact your system administrator. Thank you.",
-            icon: "warning"
+            icon: "error"
         })
     }
 }
@@ -69,7 +69,7 @@ const getPermissions = async () => {
         Swal.fire({
             title: "Something went wrong",
             text: "Please contact your system administrator. Thank you.",
-            icon: "warning"
+            icon: "error"
         })
     }
 }
@@ -90,7 +90,7 @@ const getPermissionsAssignedToRole = async () => {
         Swal.fire({
             title: "Something went wrong",
             text: "Please contact your system administrator. Thank you.",
-            icon: "warning"
+            icon: "error"
         })
     }
 }
@@ -117,7 +117,7 @@ const savePermissions = async () => {
             Swal.fire({
                 title: "Something went wrong",
                 text: "Please contact your system administrator. Thank you.",
-                icon: "warning"
+                icon: "error"
             })
         }
     } else {

@@ -29,7 +29,12 @@ const logout = async () => {
         isLoading.value = false
         router.push({ name: 'login' })
     } catch (err) {
-
+        console.log(err)
+        Swal.fire({
+            title: err.response.statusText,
+            text: err.response.data.message,
+            icon: "error"
+        })
     }
 }
 
@@ -116,6 +121,14 @@ const logout = async () => {
                         class="flex items-center p-2 text-gray-900 font-bold rounded-lg hover:bg-gray-100 group">
                         <v-icon class="text-lg">mdi-account-group</v-icon>
                         <span class="ms-3">Division</span>
+                    </RouterLink>
+                </li>
+
+                <li>
+                    <RouterLink :to="{ name: 'superadmin-sections' }"
+                        class="flex items-center p-2 text-gray-900 font-bold rounded-lg hover:bg-gray-100 group">
+                        <v-icon class="text-lg">mdi-account-group</v-icon>
+                        <span class="ms-3">Section</span>
                     </RouterLink>
                 </li>
 

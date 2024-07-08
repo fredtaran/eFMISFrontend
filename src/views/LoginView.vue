@@ -44,8 +44,7 @@ const login = async () => {
             await store.login(formData)
             router.push({ name: store.user.user.roles[0].name })
         } catch (err) {
-            console.log(err)
-            // errorMessage.value = err.response.data.message
+            errorMessage.value = err.response.data.message
         } finally {
             formData.password = ""
             v$.value.$reset()
