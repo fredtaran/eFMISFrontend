@@ -1,6 +1,7 @@
 <script setup>
 import SuperadminNavAndSidebar from '@/components/superadmin/NavAndSidebar.vue'
 import AddUacs from '@/components/superadmin/AddUacs.vue'
+import AddUacsBulk from '@/components/superadmin/AddUacsBulk.vue'
 import UpdateUacs from '@/components/superadmin/UpdateUacs.vue'
 import { useUserStore } from '@/store'
 import { onMounted, ref } from 'vue'
@@ -15,6 +16,7 @@ const search = ref('')
 const uacs = ref()
 const isFetchingData = ref(false)
 const isAddUacsModalOpen = ref(false)
+const isAddUacsBulkModalOpen = ref(false)
 const isUpdateUacsModalOpen = ref(false)
 const uacsId = ref(0)
 
@@ -70,6 +72,15 @@ const closeAddUacsModal = () => {
     getUacs()
 }
 
+const openAddBulkUacsModal = () => {
+    isAddUacsBulkModalOpen.value = true
+}
+
+const closeAddBulkUacsModal = () => {
+    isAddUacsBulkModalOpen.value = false
+    getUacs()
+}
+
 const openUpdateUacsModal = (id) => {
     isUpdateUacsModalOpen.value = true
     uacsId.value = id
@@ -81,46 +92,46 @@ const closeUpdateUacsModal = (id) => {
     getUacs()
 }
 
-const deleteDivision = (id) => {
-    Swal.fire({
-        title: "Are you sure?",
-        text: "You won't be able to revert this!",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
-        confirmButtonText: "Yes, delete it!"
-    }).then(async (result) => {
-        Swal.showLoading()
-        if (result.isConfirmed) {
-            try {
-                await apiClient.get('/sanctum/csrf-cookie')
-                await apiClient.delete(`/api/divisions/${id}`, {
-                    headers: {
-                        'Accept': 'application/json',
-                        'Authorization': 'Bearer ' + store.user.token
-                    }
-                }).then((response) => {
-                    Swal.fire({
-                        title: "Deleted!",
-                        text: "Division has been deleted.",
-                        icon: "success"
-                    }).then(() => {
-                        getDivisions()
-                    })
-                })
-            } catch (err) {
-                console.log(err)
-                Swal.fire({
-                    title: "Something went wrong",
-                    text: "Please contact your system administrator. Thank you.",
-                    icon: "error"
-                })
-            }
-        }
-        Swal.hideLoading()
-    });
-}
+// const deleteDivision = (id) => {
+//     Swal.fire({
+//         title: "Are you sure?",
+//         text: "You won't be able to revert this!",
+//         icon: "warning",
+//         showCancelButton: true,
+//         confirmButtonColor: "#3085d6",
+//         cancelButtonColor: "#d33",
+//         confirmButtonText: "Yes, delete it!"
+//     }).then(async (result) => {
+//         Swal.showLoading()
+//         if (result.isConfirmed) {
+//             try {
+//                 await apiClient.get('/sanctum/csrf-cookie')
+//                 await apiClient.delete(`/api/divisions/${id}`, {
+//                     headers: {
+//                         'Accept': 'application/json',
+//                         'Authorization': 'Bearer ' + store.user.token
+//                     }
+//                 }).then((response) => {
+//                     Swal.fire({
+//                         title: "Deleted!",
+//                         text: "Division has been deleted.",
+//                         icon: "success"
+//                     }).then(() => {
+//                         getDivisions()
+//                     })
+//                 })
+//             } catch (err) {
+//                 console.log(err)
+//                 Swal.fire({
+//                     title: "Something went wrong",
+//                     text: "Please contact your system administrator. Thank you.",
+//                     icon: "error"
+//                 })
+//             }
+//         }
+//         Swal.hideLoading()
+//     });
+// }
 
 // onMounted
 onMounted(() => {
@@ -131,6 +142,7 @@ onMounted(() => {
 
 <template>
     <AddUacs :is-add-uacs-open="isAddUacsModalOpen" @close="closeAddUacsModal"></AddUacs>
+    <AddUacsBulk :is-add-uacs-in-bulk-open="isAddUacsBulkModalOpen" @close="closeAddBulkUacsModal"></AddUacsBulk>
     <UpdateUacs :is-update-uacs-open="isUpdateUacsModalOpen" :uacs-id="uacsId"
         @close="closeUpdateUacsModal"></UpdateUacs>
 
@@ -147,7 +159,7 @@ onMounted(() => {
             <v-icon>mdi-book-plus</v-icon> Add UACS
         </button>
 
-        <button @click.prevent="openAddUacsModal"
+        <button @click.prevent="openAddBulkUacsModal"
             class="mb-2 mx-1 border py-2 px-5 rounded-lg font-bold shadow-md hover:bg-gray-300 hover:shadow-gray-500 bg-slate-50"
             style="color: #1e40af !important;">
             <v-icon>mdi-book-plus-multiple</v-icon> Add Bulk UACS
