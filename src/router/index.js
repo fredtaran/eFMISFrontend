@@ -9,6 +9,7 @@ import DivisionView from '@/views/superadmin/DivisionView.vue'
 import SectionView from '@/views/superadmin/SectionView.vue'
 import LineItemsView from '@/views/superadmin/LineItemsView.vue'
 import FundSourceView from '@/views/superadmin/FundSourceView.vue'
+import UacsView from '@/views/superadmin/UACS.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -60,6 +61,12 @@ const router = createRouter({
       path: '/superadmin/fund-sources',
       name: 'superadmin-fund-sources',
       component: FundSourceView,
+      meta: { requiresAuth: true, roles: ['superadmin'] }
+    },
+    {
+      path: '/superadmin/uacs',
+      name: 'superadmin-uacs',
+      component: UacsView,
       meta: { requiresAuth: true, roles: ['superadmin'] }
     },
   ]

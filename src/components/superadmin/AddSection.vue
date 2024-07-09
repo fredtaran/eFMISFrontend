@@ -12,7 +12,7 @@ const store = useUserStore()
 
 // Initialize props
 const props = defineProps({
-    isAddFundSourceOpen: {
+    isAddSectionOpen: {
         type: Boolean,
         required: true
     }

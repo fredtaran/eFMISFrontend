@@ -96,7 +96,6 @@ const updateFundSource = async () => {
 }
 
 const getLineItems = async () => {
-    isLoading.value = true
     try {
         await apiClient.get('/sanctum/csrf-cookie')
         await apiClient.get('/api/line-items', {
@@ -115,7 +114,6 @@ const getLineItems = async () => {
             icon: "error"
         })
     }
-    isLoading.value = false
 }
 
 // onMounted
@@ -124,7 +122,8 @@ onMounted(() => {
 })
 
 // Watch
-watch(() => props.isUpdateFundSourceOpen, async () => {
+watch(() => props.isUpdateFundSourceOpen, async () => { 
+    isLoading.value = true
     if (props.fundSourceId > 0) {
         try {
             await apiClient.get('/sanctum/csrf-cookie')
@@ -147,6 +146,7 @@ watch(() => props.isUpdateFundSourceOpen, async () => {
             })
         }
     }
+    isLoading.value = false
 })
 
 </script>

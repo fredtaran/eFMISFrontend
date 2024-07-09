@@ -156,7 +156,7 @@ const logout = async () => {
                 </li>
 
                 <li>
-                    <RouterLink :to="{ name: '' }"
+                    <RouterLink :to="{ name: 'superadmin-uacs' }"
                         class="flex items-center p-2 text-gray-900 font-bold rounded-lg hover:bg-gray-100 group">
                         <v-icon class="text-lg">mdi-book-alphabet</v-icon>
                         <span class="ms-3">UACS</span>

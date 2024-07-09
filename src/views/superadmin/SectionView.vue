@@ -58,8 +58,8 @@ const getSections = async () => {
     } catch (err) {
         console.log(err)
         Swal.fire({
-            title: "Something went wrong",
-            text: "Please contact your system administrator. Thank you.",
+            title: err.response.statusText,
+            text: err.response.data.message,
             icon: "error"
         })
     }
