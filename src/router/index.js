@@ -11,6 +11,21 @@ import LineItemsView from '@/views/superadmin/LineItemsView.vue'
 import FundSourceView from '@/views/superadmin/FundSourceView.vue'
 import UacsView from '@/views/superadmin/UACS.vue'
 
+// Import for the enduser routes
+import EnduserDashboardView from '@/views/enduser/EnduserDashboardView.vue'
+import EnduserRegistryList from '@/views/enduser/RegistryList.vue'
+
+// Import for the CAO routes
+import CaoDashboardView from '@/views/cao/CaoDashboardView.vue'
+import CaoRegistryList from '@/views/cao/RegistryList.vue'
+
+// Import for the RD routes
+import RdDashboardView from '@/views/rd/RdDashboardView.vue'
+import RdRegistryList from '@/views/rd/RegistryList.vue'
+
+// Import for the budget routes
+import BudgetDashboardView from '@/views/budget/BudgetDashboardView.vue'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -69,6 +84,64 @@ const router = createRouter({
       component: UacsView,
       meta: { requiresAuth: true, roles: ['superadmin'] }
     },
+
+    /**
+     * Routes for the budget
+     */
+    {
+      path: '/budget',
+      name: 'budget',
+      component: BudgetDashboardView,
+      meta: { requiresAuth: true, roles: ['budget'] }
+    },
+
+    /**
+     * Routes for the enduser
+     */
+    {
+      path: '/enduser',
+      name: 'enduser',
+      component: EnduserDashboardView,
+      meta: { requiresAuth: true, roles: ['enduser'] }
+    },
+    {
+      path: '/enduser/registry-list',
+      name: 'enduser-registry-list',
+      component: EnduserRegistryList,
+      meta: { requiresAuth: true, roles: ['enduser'] }
+    },
+
+    /**
+     * Routes for the cao
+     */
+    {
+      path: '/cao',
+      name: 'cao',
+      component: CaoDashboardView,
+      meta: { requiresAuth: true, roles: ['cao'] }
+    },
+    {
+      path: '/cao/registry-list',
+      name: 'cao-registry-list',
+      component: CaoRegistryList,
+      meta: { requiresAuth: true, roles: ['cao'] }
+    },
+
+    /**
+     * Routes for the rd
+     */
+    {
+      path: '/rd',
+      name: 'rd',
+      component: RdDashboardView,
+      meta: { requiresAuth: true, roles: ['rd'] }
+    },
+    {
+      path: '/rd/registry-list',
+      name: 'rd-registry-list',
+      component: RdRegistryList,
+      meta: { requiresAuth: true, roles: ['rd'] }
+    },
   ]
 })
 
@@ -93,6 +166,14 @@ router.beforeEach((to, from, next) => {
         // Redirect to respective dashboard
         if (roles.includes('superadmin')) {
           next({ name: 'superadmin' });
+        } else if (roles.includes('budget')) {
+          next({ name: 'budget' });
+        } else if (roles.includes('enduser')) {
+          next({ name: 'enduser' });
+        } else if (roles.includes('cao')) {
+          next({ name: 'cao' });
+        } else if (roles.includes('rd')) {
+          next({ name: 'rd' });
         } else {
           next(); // Proceed to the requested route
         }
@@ -110,6 +191,14 @@ router.beforeEach((to, from, next) => {
 
       if (roles.includes('superadmin')) {
         next({ name: 'superadmin' });
+      } else if (roles.includes('budget')) {
+        next({ name: 'budget' });
+      } else if (roles.includes('enduser')) {
+        next({ name: 'enduser' });
+      } else if (roles.includes('cao')) {
+        next({ name: 'cao' });
+      } else if (roles.includes('rd')) {
+        next({ name: 'rd' });
       } else {
         next();
       }

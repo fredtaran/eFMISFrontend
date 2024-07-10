@@ -27,6 +27,7 @@ const emit = defineEmits([
 const isLoading = ref(false)
 const roles = ref()
 const divisions = ref()
+const sections = ref()
 const formData = reactive({
     firstname: "",
     middlename: "",
@@ -34,6 +35,7 @@ const formData = reactive({
     suffix: null,
     username: "",
     division: "",
+    section: "",
     roles: ""
 })
 
@@ -50,6 +52,10 @@ const rules = computed(() => {
 
         division: {
             required: helpers.withMessage("Division is required.", required)
+        },
+
+        section: {
+            required: helpers.withMessage("Section is required.", required)
         },
 
         roles: {
@@ -87,13 +93,14 @@ const saveUser = async () => {
                     text: "A new user has been successfully added.",
                     icon: "success"
                 }).then(() => {
-                    formData.firstname  = ""
+                    formData.firstname = ""
                     formData.middlename = ""
-                    formData.lastname   = ""
-                    formData.suffix     = ""
-                    formData.username   = ""
-                    formData.division   = ""
-                    formData.roles      = ""
+                    formData.lastname = ""
+                    formData.suffix = ""
+                    formData.username = ""
+                    formData.division = ""
+                    formData.section = ""
+                    formData.roles = ""
                     v$.value.$reset()
                 })
             })
@@ -122,7 +129,7 @@ watch(() => props.isAddUserOpen, async () => {
             }).then((response) => {
                 roles.value = response.data.data
             })
-            
+
             await apiClient.get('api/divisions', {
                 headers: {
                     'Accept': 'application/json',
@@ -134,11 +141,35 @@ watch(() => props.isAddUserOpen, async () => {
         } catch (err) {
             console.log(err)
             Swal.fire({
-                title: "Something went wrong",
-                text: "Please contact your system administrator. Thank you.",
+                title: err.response.statusText,
+                text: err.response.data.message,
                 icon: "error"
             })
         }
+    }
+})
+
+watch(() => formData.division, async () => {
+    if (formData.division != "") {
+        try {
+            await apiClient.get(`api/sections-by-division/${formData.division}`, {
+                headers: {
+                    'Accept': 'application/json',
+                    'Authorization': 'Bearer ' + store.user.token
+                }
+            }).then((response) => {
+                sections.value = response.data.data
+            })
+        } catch (err) {
+            console.log(err)
+            Swal.fire({
+                title: err.response.statusText,
+                text: err.response.data.message,
+                icon: "error"
+            })
+        }
+    } else {
+        sections.value = ""
     }
 })
 
@@ -160,13 +191,13 @@ watch(() => formData.lastname, () => {
                 <h2 class="text-2xl">Add User</h2>
             </div>
 
-            <form @submit.prevent="saveUser" class="w-[50rem] mx-auto">
+            <form @submit.prevent="saveUser" class="w-[50rem] h-[35rem] mx-auto overflow-y-auto">
                 <!-- Firstname -->
                 <div class="mt-2">
                     <label for="firstname" class="block mb-1 text-md font-bold text-gray-600">Firstname</label>
                     <div class="relative">
-                        <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40" id="firstname"
-                            autocomplete="off" v-model="formData.firstname">
+                        <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                            id="firstname" autocomplete="off" v-model="formData.firstname">
                     </div>
                     <span class="text-sm text-red-700 font-italic mb-5" v-for="error in v$.firstname.$errors"
                         :key="error.$uid">{{ error.$message }}</span>
@@ -177,8 +208,8 @@ watch(() => formData.lastname, () => {
                 <div class="mt-2">
                     <label for="middlename" class="block mb-1 text-md font-bold text-gray-600">Middlename</label>
                     <div class="relative">
-                        <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40" id="middlename"
-                            autocomplete="off" v-model="formData.middlename">
+                        <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                            id="middlename" autocomplete="off" v-model="formData.middlename">
                     </div>
                 </div>
                 <!-- End middlename -->
@@ -187,8 +218,8 @@ watch(() => formData.lastname, () => {
                 <div class="mt-2">
                     <label for="lastname" class="block mb-1 text-md font-bold text-gray-600">Lastname</label>
                     <div class="relative">
-                        <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40" id="lastname"
-                            autocomplete="off" v-model="formData.lastname">
+                        <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                            id="lastname" autocomplete="off" v-model="formData.lastname">
                     </div>
                     <span class="text-sm text-red-700 font-italic mb-5" v-for="error in v$.lastname.$errors"
                         :key="error.$uid">{{ error.$message }}</span>
@@ -209,8 +240,8 @@ watch(() => formData.lastname, () => {
                 <div class="mt-2">
                     <label for="username" class="block mb-1 text-md font-bold text-gray-600">Username</label>
                     <div class="relative">
-                        <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40" id="username"
-                            autocomplete="off" v-model="formData.username" readonly>
+                        <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                            id="username" autocomplete="off" v-model="formData.username" readonly>
                     </div>
                     <span class="text-sm text-red-700 font-italic mb-5" v-for="error in v$.username.$errors"
                         :key="error.$uid">{{ error.$message }}</span>
@@ -221,9 +252,12 @@ watch(() => formData.lastname, () => {
                 <div class="mt-2">
                     <label for="division" class="block mb-1 text-md font-bold text-gray-600">Division</label>
                     <div class="relative">
-                        <select name="division" id="division" v-model="formData.division" class="block text-sm p-2 w-full rounded-md border border-gray-40" :class="{ 'font-italic': formData.division === '' }">
+                        <select name="division" id="division" v-model="formData.division"
+                            class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                            :class="{ 'font-italic': formData.division === '' }">
                             <option value="" class="not-italic">--- Please select a divison ---</option>
-                            <option v-for="division in divisions" :key="division.id" :value="division.id" class="not-italic">{{ division.name }}</option>
+                            <option v-for="division in divisions" :key="division.id" :value="division.id"
+                                class="not-italic">{{ division.name }}</option>
                         </select>
                     </div>
                     <span class="text-sm text-red-700 font-italic mb-5" v-for="error in v$.division.$errors"
@@ -231,13 +265,33 @@ watch(() => formData.lastname, () => {
                 </div>
                 <!-- End division -->
 
+                <!-- Section -->
+                <div class="mt-2">
+                    <label for="section" class="block mb-1 text-md font-bold text-gray-600">Section</label>
+                    <div class="relative">
+                        <select name="section" id="section" v-model="formData.section"
+                            class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                            :class="{ 'font-italic': formData.section === '' }">
+                            <option value="" class="not-italic">--- Please select a section ---</option>
+                            <option v-for="section in sections" :key="section.id" :value="section.id"
+                                class="not-italic">{{ section.name }}</option>
+                        </select>
+                    </div>
+                    <span class="text-sm text-red-700 font-italic mb-5" v-for="error in v$.section.$errors"
+                        :key="error.$uid">{{ error.$message }}</span>
+                </div>
+                <!-- End section -->
+
                 <!-- Role -->
                 <div class="mt-2">
                     <label for="role" class="block mb-1 text-md font-bold text-gray-600">Role</label>
                     <div class="relative">
-                        <select name="role" id="role" v-model="formData.roles" class="block text-sm p-2 w-full rounded-md border border-gray-40" :class="{ 'font-italic': formData.roles === '' }">
+                        <select name="role" id="role" v-model="formData.roles"
+                            class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                            :class="{ 'font-italic': formData.roles === '' }">
                             <option value="" class="not-italic">--- Please select a role ---</option>
-                            <option v-for="role in roles" :key="role.id" :value="role.id" class="not-italic">{{ role.name }}</option>
+                            <option v-for="role in roles" :key="role.id" :value="role.id" class="not-italic">{{
+                                role.name }}</option>
                         </select>
                     </div>
                     <span class="text-sm text-red-700 font-italic mb-5" v-for="error in v$.roles.$errors"
@@ -255,7 +309,7 @@ watch(() => formData.lastname, () => {
             </form>
         </div>
     </div>
-    
+
     <div v-show="isLoading">
         <Loader :visible="isLoading" />
     </div>

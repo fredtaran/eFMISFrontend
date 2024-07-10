@@ -49,6 +49,7 @@ const headers = ref([
 
 // Method
 const getUsers = async () => {
+    isFetchingData.value = true
     try {
         await apiClient.get('/sanctum/csrf-cookie')
         await apiClient.get('/api/users', {
@@ -62,8 +63,8 @@ const getUsers = async () => {
     } catch (err) {
         console.log(err)
         Swal.fire({
-            title: "Something went wrong",
-            text: "Please contact your system administrator. Thank you.",
+            title: err.response.statusText,
+            text: err.response.data.message,
             icon: "error"
         })
     }
