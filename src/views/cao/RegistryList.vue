@@ -1,5 +1,5 @@
 <script setup>
-import EnduserNavAndSidebar from '@/components/enduser/NavAndSidebar.vue'
+import CaoNavAndSidebar from '@/components/cao/NavAndSidebar.vue'
 import NewPurchaseRequest from '@/components/NewPurchaseRequest.vue'
 import ForwardDocument from '@/components/ForwardModal.vue'
 import Loader from '@/components/Loader.vue'
@@ -182,7 +182,7 @@ onMounted(() => {
     <ForwardDocument :is-forward-modal-open="isForwardModalOpen" :transaction-id="transactionId"
         @close="closeForwardModal"></ForwardDocument>
 
-    <EnduserNavAndSidebar>
+    <CaoNavAndSidebar>
         <h1 class="text-2xl font-bold mb-1">
             Registry List
         </h1>
@@ -289,7 +289,7 @@ onMounted(() => {
                 </v-data-table>
             </v-card>
         </main>
-    </EnduserNavAndSidebar>
+    </CaoNavAndSidebar>
 
     <div v-show="isLoading">
         <Loader :visible="isLoading" />

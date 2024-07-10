@@ -15,6 +15,10 @@ import UacsView from '@/views/superadmin/UACS.vue'
 import EnduserDashboardView from '@/views/enduser/EnduserDashboardView.vue'
 import EnduserRegistryList from '@/views/enduser/RegistryList.vue'
 
+// Import for the chief routes
+import ChiefDashboardView from '@/views/chief/ChiefDashboardView.vue'
+import ChiefRegistryList from '@/views/chief/RegistryList.vue'
+
 // Import for the CAO routes
 import CaoDashboardView from '@/views/cao/CaoDashboardView.vue'
 import CaoRegistryList from '@/views/cao/RegistryList.vue'
@@ -112,6 +116,22 @@ const router = createRouter({
     },
 
     /**
+     * Routes for the chief
+     */
+    {
+      path: '/chief',
+      name: 'chief',
+      component: ChiefDashboardView,
+      meta: { requiresAuth: true, roles: ['chief'] }
+    },
+    {
+      path: '/chief/registry-list',
+      name: 'chief-registry-list',
+      component: ChiefRegistryList,
+      meta: { requiresAuth: true, roles: ['chief'] }
+    },
+
+    /**
      * Routes for the cao
      */
     {
@@ -174,6 +194,8 @@ router.beforeEach((to, from, next) => {
           next({ name: 'cao' });
         } else if (roles.includes('rd')) {
           next({ name: 'rd' });
+        } else if (roles.includes('chief')) {
+          next({ name: 'chief' });
         } else {
           next(); // Proceed to the requested route
         }
@@ -199,6 +221,8 @@ router.beforeEach((to, from, next) => {
         next({ name: 'cao' });
       } else if (roles.includes('rd')) {
         next({ name: 'rd' });
+      } else if (roles.includes('chief')) {
+        next({ name: 'chief' });
       } else {
         next();
       }
