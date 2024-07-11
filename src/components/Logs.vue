@@ -74,7 +74,7 @@ watch(() => props.isLogsModalOpen, async () => {
                 @click="closeLogModal">Close
             </button>
 
-            <div class="mb-4">
+            <div class="mb-4 break-normal w-5/6">
                 <h2 class="text-2xl">Log: {{ logs ? logs[0].transaction.activity_title : "-" }}</h2>
             </div>
 

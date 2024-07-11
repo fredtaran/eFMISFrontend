@@ -149,7 +149,7 @@ onMounted(() => {
                 <div class="mt-2">
                     <label for="notes" class="block mb-1 text-md font-bold text-gray-600">Notes/Instructions</label>
                     <div class="relative">
-                        <textarea class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                        <textarea class="block text-sm p-2 w-full rounded-md border border-gray-40" id="notes" name="notes"
                             v-model="formData.notes" autocomplete="off"></textarea>
                     </div>
                 </div>

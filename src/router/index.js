@@ -13,22 +13,29 @@ import UacsView from '@/views/superadmin/UACS.vue'
 
 // Import for the enduser routes
 import EnduserDashboardView from '@/views/enduser/EnduserDashboardView.vue'
-import EnduserRegistryList from '@/views/enduser/RegistryList.vue'
+import EnduserRegistryListView from '@/views/enduser/RegistryList.vue'
 
 // Import for the chief routes
 import ChiefDashboardView from '@/views/chief/ChiefDashboardView.vue'
-import ChiefRegistryList from '@/views/chief/RegistryList.vue'
+import ChiefRegistryListView from '@/views/chief/RegistryList.vue'
+
+// Import for the TWG routes
+import TwgDashboardView from '@/views/twg/TwgDashboardView.vue'
+import TwgRegistryListView from '@/views/twg/RegistryList.vue'
 
 // Import for the CAO routes
 import CaoDashboardView from '@/views/cao/CaoDashboardView.vue'
-import CaoRegistryList from '@/views/cao/RegistryList.vue'
+import CaoRegistryListView from '@/views/cao/RegistryList.vue'
 
 // Import for the RD routes
 import RdDashboardView from '@/views/rd/RdDashboardView.vue'
-import RdRegistryList from '@/views/rd/RegistryList.vue'
+import RdRegistryListView from '@/views/rd/RegistryList.vue'
 
 // Import for the budget routes
 import BudgetDashboardView from '@/views/budget/BudgetDashboardView.vue'
+import BudgetRegistryListView from '@/views/budget/RegistryList.vue'
+import BudgetAllocationView from '@/views/budget/AllocationView.vue'
+import BudgetPrRegistryView from '@/views/budget/PrRegistryView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -98,6 +105,24 @@ const router = createRouter({
       component: BudgetDashboardView,
       meta: { requiresAuth: true, roles: ['budget'] }
     },
+    {
+      path: '/budget/registry-list',
+      name: 'budget-registry-list',
+      component: BudgetRegistryListView,
+      meta: { requiresAuth: true, roles: ['budget'] }
+    },
+    {
+      path: '/budget/allocation',
+      name: 'budget-allocation',
+      component: BudgetAllocationView,
+      meta: { requiresAuth: true, roles: ['budget'] }
+    },
+    {
+      path: '/budget/pr-registry/:transactionId',
+      name: 'budget-pr-registry',
+      component: BudgetPrRegistryView,
+      meta: { requiresAuth: true, roles: ['budget'] }
+    },
 
     /**
      * Routes for the enduser
@@ -111,7 +136,7 @@ const router = createRouter({
     {
       path: '/enduser/registry-list',
       name: 'enduser-registry-list',
-      component: EnduserRegistryList,
+      component: EnduserRegistryListView,
       meta: { requiresAuth: true, roles: ['enduser'] }
     },
 
@@ -127,8 +152,24 @@ const router = createRouter({
     {
       path: '/chief/registry-list',
       name: 'chief-registry-list',
-      component: ChiefRegistryList,
+      component: ChiefRegistryListView,
       meta: { requiresAuth: true, roles: ['chief'] }
+    },
+
+    /**
+     * Routes for the twg
+     */
+    {
+      path: '/twg',
+      name: 'twg',
+      component: TwgDashboardView,
+      meta: { requiresAuth: true, roles: ['twg'] }
+    },
+    {
+      path: '/twg/registry-list',
+      name: 'twg-registry-list',
+      component: TwgRegistryListView,
+      meta: { requiresAuth: true, roles: ['twg'] }
     },
 
     /**
@@ -143,7 +184,7 @@ const router = createRouter({
     {
       path: '/cao/registry-list',
       name: 'cao-registry-list',
-      component: CaoRegistryList,
+      component: CaoRegistryListView,
       meta: { requiresAuth: true, roles: ['cao'] }
     },
 
@@ -159,7 +200,7 @@ const router = createRouter({
     {
       path: '/rd/registry-list',
       name: 'rd-registry-list',
-      component: RdRegistryList,
+      component: RdRegistryListView,
       meta: { requiresAuth: true, roles: ['rd'] }
     },
   ]
@@ -196,6 +237,8 @@ router.beforeEach((to, from, next) => {
           next({ name: 'rd' });
         } else if (roles.includes('chief')) {
           next({ name: 'chief' });
+        } else if (roles.includes('twg')) {
+          next({ name: 'twg' });
         } else {
           next(); // Proceed to the requested route
         }
@@ -223,6 +266,8 @@ router.beforeEach((to, from, next) => {
         next({ name: 'rd' });
       } else if (roles.includes('chief')) {
         next({ name: 'chief' });
+      } else if (roles.includes('twg')) {
+        next({ name: 'twg' });
       } else {
         next();
       }

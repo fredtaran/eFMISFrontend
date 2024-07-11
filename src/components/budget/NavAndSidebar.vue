@@ -116,7 +116,7 @@ const logout = async () => {
         <div class="h-full px-3 pb-4 overflow-y-auto bg-white dark:bg-gray-800">
             <ul class="space-y-2 font-medium">
                 <li>
-                    <RouterLink :to="{ name: '' }"
+                    <RouterLink :to="{ name: 'budget' }"
                         class="flex items-center p-2 text-gray-900 font-bold rounded-lg hover:bg-gray-100 group">
                         <v-icon class="text-lg">mdi-cog-outline</v-icon>
                         <span class="ms-3">Dashboard</span>
@@ -124,10 +124,18 @@ const logout = async () => {
                 </li>
 
                 <li>
-                    <RouterLink :to="{ name: '' }"
+                    <RouterLink :to="{ name: 'budget-registry-list' }"
                         class="flex items-center p-2 text-gray-900 font-bold rounded-lg hover:bg-gray-100 group">
-                        <v-icon class="text-lg">mdi-download</v-icon>
-                        <span class="ms-3">Receive</span>
+                        <v-icon class="text-lg">mdi-format-list-bulleted</v-icon>
+                        <span class="ms-3">Registry List</span>
+                    </RouterLink>
+                </li>
+
+                <li>
+                    <RouterLink :to="{ name: 'budget-allocation' }"
+                        class="flex items-center p-2 text-gray-900 font-bold rounded-lg hover:bg-gray-100 group">
+                        <v-icon class="text-lg">mdi-chart-pie</v-icon>
+                        <span class="ms-3">Allocation List</span>
                     </RouterLink>
                 </li>
             </ul>

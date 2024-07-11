@@ -1,13 +1,15 @@
 <script setup>
 import EnduserNavAndSidebar from '@/components/enduser/NavAndSidebar.vue'
 import NewPurchaseRequest from '@/components/NewPurchaseRequest.vue'
-import ForwardDocument from '@/components/ForwardModal.vue';
-import Logs from '@/components/Logs.vue';
-import apiClient from '@/services/apiClient';
-import { useUserStore } from '@/store';
-import Swal from 'sweetalert2';
-import { onMounted, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import ForwardDocument from '@/components/ForwardModal.vue'
+import PrTransactionDetails from '@/components/PrTransactionDetails.vue'
+import Logs from '@/components/Logs.vue'
+import Loader from '@/components/Loader.vue'
+import apiClient from '@/services/apiClient'
+import { useUserStore } from '@/store'
+import Swal from 'sweetalert2'
+import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 
 // Initialize store
 const store = useUserStore()
@@ -17,10 +19,12 @@ const router = useRouter()
 
 // Initialize variables
 const search = ref('')
+const isLoading = ref(false)
 const purchaseRequests = ref()
 const isFetchingData = ref(false)
-const isAddPrModalOpen = ref(false)
 const isLogModalOpen = ref(false)
+const isTransactionDetailModalOpen = ref(false)
+const isAddPrModalOpen = ref(false)
 const isForwardModalOpen = ref(false)
 const transactionId = ref(0)
 
@@ -108,6 +112,45 @@ const openForwardModal = (id) => {
 const closeForwardModal = () => {
     isForwardModalOpen.value = false
     transactionId.value = 0
+    getPurchaseRequest()
+}
+
+const openTransactionDetailModal = (id) => {
+    isTransactionDetailModalOpen.value = true
+    transactionId.value = id
+}
+
+const closeTransactionDetailModal = () => {
+    isTransactionDetailModalOpen.value = false
+    transactionId.value = 0
+}
+
+const receiveTransaction = async (id) => {
+    isLoading.value = true
+    try {
+        await apiClient.get('/sanctum/csrf-cookie')
+        await apiClient.put(`/api/receive-transaction/${id}`, {}, {
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': 'Bearer ' + store.user.token
+            }
+        }).then((response) => {
+            Swal.fire({
+                title: "Transaction successfully received",
+                icon: "success"
+            }).then(() => {
+                getPurchaseRequest()
+            })
+        })
+    } catch (err) {
+        console.log(err)
+        Swal.fire({
+            title: err.response.statusText,
+            text: err.response.data.message,
+            icon: "error"
+        })
+    }
+    isLoading.value = false
 }
 
 // onMounted
@@ -120,7 +163,10 @@ onMounted(() => {
 <template>
     <NewPurchaseRequest :is-add-pr-modal-open="isAddPrModalOpen" @close="closeAddPrModal"></NewPurchaseRequest>
     <Logs :is-logs-modal-open="isLogModalOpen" :transaction-id="transactionId" @close="closeLogModal"></Logs>
-    <ForwardDocument :is-forward-modal-open="isForwardModalOpen" :transaction-id="transactionId" @close="closeForwardModal"></ForwardDocument>
+    <ForwardDocument :is-forward-modal-open="isForwardModalOpen" :transaction-id="transactionId"
+        @close="closeForwardModal"></ForwardDocument>
+    <PrTransactionDetails :is-transaction-detail-modal-open="isTransactionDetailModalOpen"
+        :transaction-id="transactionId" @close="closeTransactionDetailModal"></PrTransactionDetails>
 
     <EnduserNavAndSidebar>
         <h1 class="text-2xl font-bold mb-1">
@@ -197,7 +243,7 @@ onMounted(() => {
 
                                 <button type="button"
                                     class="p-2 mx-0.5 bg-[#5C6BC0] rounded-full border-none text-white hover:border hover:shadow-lg hover:bg-[#1A237E] hover:shadow-[#1A237E] transition duration-150 ease-in-out"
-                                    title="View Transaction" @click.prevent="transactionDetails(props.item.id)">
+                                    title="View Transaction" @click.prevent="openTransactionDetailModal(props.item.id)">
                                     <v-icon>mdi-eye-outline</v-icon>
                                 </button>
 
@@ -209,9 +255,14 @@ onMounted(() => {
 
                                 <button type="button"
                                     class="p-2 mx-0.5 bg-[#26A69A] rounded-full border-none text-white hover:bg-[#004D40] hover:border hover:shadow-lg hover:shadow-[#004D40] transition duration-150 ease-in-out"
-                                    :class="{ 'opacity-50 cursor-not-allowed': props.item.ada_no }" title="Forward"
-                                    @click.prevent="openForwardModal(props.item.transaction_id)"
-                                    :disabled="props.item.ada_no">
+                                    title="Receive" @click.prevent="receiveTransaction(props.item.transaction_id)"
+                                    v-if="props.item.transaction.to == store.user.user.id && !props.item.transaction.received">
+                                    <v-icon>mdi-download-outline</v-icon>
+                                </button>
+
+                                <button type="button"
+                                    class="p-2 mx-0.5 bg-[#26A69A] rounded-full border-none text-white hover:bg-[#004D40] hover:border hover:shadow-lg hover:shadow-[#004D40] transition duration-150 ease-in-out"
+                                    title="Forward" @click.prevent="openForwardModal(props.item.transaction_id)" v-else-if="props.item.transaction.to == store.user.user.id && props.item.transaction.received">
                                     <v-icon>mdi-share-outline</v-icon>
                                 </button>
                             </td>
@@ -221,4 +272,8 @@ onMounted(() => {
             </v-card>
         </main>
     </EnduserNavAndSidebar>
+
+    <div v-show="isLoading">
+        <Loader :visible="isLoading" />
+    </div>
 </template>
