@@ -17,6 +17,8 @@ onMounted(() => {
     } else {
         name.value = `${store.user.user.firstname} ${store.user.user.middlename[0] + "."} ${store.user.user.lastname}`
     }
+
+    console.log(store.test)
 })
 
 // Initialize store and router
@@ -96,7 +98,7 @@ const logout = async () => {
                             </div>
                             <ul class="py-1" role="none">
                                 <li>
-                                    <a @click="logout" href="#"
+                                    <a @click.prevent="logout"
                                         class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-300"
                                         role="menuItem">Signout</a>
                                 </li>

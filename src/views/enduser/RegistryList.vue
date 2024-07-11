@@ -153,6 +153,34 @@ const receiveTransaction = async (id) => {
     isLoading.value = false
 }
 
+const retractTransaction = async (id) => {
+    isLoading.value = true
+    try {
+        await apiClient.get('/sanctum/csrf-cookie')
+        await apiClient.put(`/api/retract-transaction/${id}`, {}, {
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': 'Bearer ' + store.user.token
+            }
+        }).then((response) => {
+            Swal.fire({
+                title: "Transaction successfully retracted",
+                icon: "success"
+            }).then(() => {
+                getPurchaseRequest()
+            })
+        })
+    } catch (err) {
+        console.log(err)
+        Swal.fire({
+            title: err.response.statusText,
+            text: err.response.data.message,
+            icon: "error"
+        })
+    }
+    isLoading.value = false
+}
+
 // onMounted
 onMounted(() => {
     getPurchaseRequest()
@@ -264,6 +292,13 @@ onMounted(() => {
                                     class="p-2 mx-0.5 bg-[#26A69A] rounded-full border-none text-white hover:bg-[#004D40] hover:border hover:shadow-lg hover:shadow-[#004D40] transition duration-150 ease-in-out"
                                     title="Forward" @click.prevent="openForwardModal(props.item.transaction_id)" v-else-if="props.item.transaction.to == store.user.user.id && props.item.transaction.received">
                                     <v-icon>mdi-share-outline</v-icon>
+                                </button>
+                                
+                                <button type="button"
+                                    class="p-2 mx-0.5 bg-[#EF5350] rounded-full border-none text-white hover:bg-[#B71C1C] hover:border hover:shadow-lg hover:shadow-[#B71C1C] transition duration-150 ease-in-out"
+                                    :class="{ 'opacity-50 cursor-not-allowed': props.item.ada_no }" title="Retract"
+                                    @click.prevent="retractTransaction(props.item.transaction_id)" v-else-if="store.user.user.id == props.item.transaction.from && !props.item.transaction.received">
+                                    <v-icon>mdi-share-off</v-icon>
                                 </button>
                             </td>
                         </tr>

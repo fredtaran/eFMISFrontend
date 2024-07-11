@@ -158,7 +158,19 @@ const saveAllocation = async () => {
                     'Authorization': 'Bearer ' + store.user.token
                 }
             }).then((response) => {
-                console.log(response)
+                Swal.fire({
+                    title: "Allocation succesfully added",
+                    icon: "success"
+                }).then(() => {
+                    formData.line = ""
+                    formData.fundSource = ""
+                    formData.section = ""
+                    formData.program = ""
+                    formData.code = ""
+                    formData.amount = ""
+                    backendErrMsg.value = ""
+                    v$.value.$reset()
+                })
             })
         } catch (err) {
             if (err.response.status === 422) {

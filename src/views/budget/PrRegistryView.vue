@@ -17,7 +17,6 @@ const store = useUserStore()
 const router = useRoute()
 
 // Initialize variables
-const testEl = ref()
 const isLoading = ref(false)
 const uacs_code_loader = ref(false)
 const hasSaaTitle = ref(false)
@@ -72,6 +71,14 @@ const rules = computed(() => {
             required: helpers.withMessage("PR no. is required.", requiredIf(function() {
                 return purchaseDetails.budget_no != null
             }))
+        },
+
+        accounts: {
+            $each: {
+                uacs_id: {
+                    required: helpers.withMessage("sad", required)
+                }
+            }
         }
     }
 })
@@ -296,8 +303,6 @@ const saveUpdate = async () => {
     isLoading.value = true
     if (validationResult) {
         console.log("Process")
-    } else {
-        testEl.value.scrollIntoView({ behavior: "smooth" })
     }
     isLoading.value = false
 }
@@ -329,7 +334,7 @@ watch(() => formData.dv_amount, () => {
 
 <template>
     <BudgetNavAndSidebar>
-        <h1 class="text-2xl font-bold mb-1" ref="testEl">Update Transaction</h1>
+        <h1 class="text-2xl font-bold mb-1">Update Transaction</h1>
 
         <hr class="border border-slate-900 my-5">
 
@@ -510,6 +515,8 @@ watch(() => formData.dv_amount, () => {
                                     }}</option>
                             </select>
                         </div>
+                        <span class="text-sm text-red-700 font-italic font-bold mb-5" v-for="error in v$.accounts.$each"
+                            :key="error">{{ error.$message }}</span>
                     </div>
 
                     <div>
