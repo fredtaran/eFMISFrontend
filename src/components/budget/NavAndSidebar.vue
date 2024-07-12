@@ -17,8 +17,6 @@ onMounted(() => {
     } else {
         name.value = `${store.user.user.firstname} ${store.user.user.middlename[0] + "."} ${store.user.user.lastname}`
     }
-
-    console.log(store.test)
 })
 
 // Initialize store and router

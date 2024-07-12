@@ -34,9 +34,9 @@ export const useUserStore = defineStore({
                         'Accept': 'application/json',
                         'Authorization': 'Bearer ' + this.user?.token,
                     },
+                }).then((response) => {
+                    this.user = null
                 })
-
-                this.user = null
             } catch (err) {
                 console.log(err)
             }

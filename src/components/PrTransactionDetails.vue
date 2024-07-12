@@ -4,6 +4,7 @@ import Loader from './Loader.vue'
 import Swal from 'sweetalert2'
 import { ref, watch } from 'vue'
 import { useUserStore } from '@/store'
+import dayjs from 'dayjs'
 
 // Initialize store
 const store = useUserStore()
@@ -81,14 +82,14 @@ watch(() => props.isTransactionDetailModalOpen, async () => {
                 act_title.value = response.data.data.activity_title
                 is_pr.value = response.data.data.is_pr
                 pr_no.value = response.data.data.purchase_details[0].pr_no
-                pr_timestamp.value = response.data.data.purchase_details[0].pr_timestamp
+                pr_timestamp.value = response.data.data.purchase_details[0].pr_timestamp ? dayjs(response.data.data.purchase_details[0].pr_timestamp).format('YYYY-MM-DD') : ""
                 bo_no.value = response.data.data.purchase_details[0].budget_no
-                bo_timestamp.value = response.data.data.purchase_details[0].bno_timestamp
+                bo_timestamp.value = response.data.data.purchase_details[0].bno_timestamp ? dayjs(response.data.data.purchase_details[0].bno_timestamp).format('YYYY-MM-DD') : ""
                 po_no.value = response.data.data.purchase_details[0].po_no
-                po_timestamp.value = response.data.data.purchase_details[0].po_timestamp
+                po_timestamp.value = response.data.data.purchase_details[0].po_timestamp ? dayjs(response.data.data.purchase_details[0].po_timestamp).format('YYYY-MM-DD') : ""
                 creditor.value = response.data.data.creditor
                 obr_no.value = response.data.data.obr_no
-                obr_timestamp.value = response.data.data.obr_timestamp
+                obr_timestamp.value = response.data.data.obr_timestamp ? dayjs(response.data.data.obr_timestamp).format('YYYY-MM-DD') : ""
                 // accounts = ref([])
                 amount_obligated.value = response.data.data.obr_amount
                 month_obligated.value = response.data.data.obr_month

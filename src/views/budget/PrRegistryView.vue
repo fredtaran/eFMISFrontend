@@ -3,11 +3,9 @@ import BudgetNavAndSidebar from '@/components/budget/NavAndSidebar.vue'
 import Loader from '@/components/Loader.vue'
 import apiClient from '@/services/apiClient'
 import { useUserStore } from '@/store'
-import useVuelidate from '@vuelidate/core'
-import { helpers, required, requiredIf } from '@vuelidate/validators'
 import dayjs from 'dayjs'
 import Swal from 'sweetalert2'
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 // Initialize store
@@ -26,7 +24,8 @@ const lineItems = ref()
 const fundSources = ref()
 const programs = ref()
 const uacs = ref()
-const purchaseDetails = ref()
+const backendErrMsg = ref('')
+const flag = ref(false)
 const formData = reactive({
     budget_no: "",
     pr_no: "",
@@ -59,32 +58,6 @@ const formData = reactive({
     ada_no: "",
     remarks: ""
 })
-
-// Initialize validation rules
-const rules = computed(() => {
-    return {
-        budget_no: {
-            required: helpers.withMessage("Budget no. is required.", required)
-        },
-
-        pr_no: {
-            required: helpers.withMessage("PR no. is required.", requiredIf(function() {
-                return purchaseDetails.budget_no != null
-            }))
-        },
-
-        accounts: {
-            $each: {
-                uacs_id: {
-                    required: helpers.withMessage("sad", required)
-                }
-            }
-        }
-    }
-})
-
-// Initialize validation
-const v$ = useVuelidate(rules, formData)
 
 // Method
 const getLineItems = async () => {
@@ -191,7 +164,7 @@ const getAccountCode = async (index, event) => {
             })
         }
     } else {
-        formData.accounts[index].account_code = ""
+        formData.accounts[index].uacs.code = ""
         formData.accounts[index].amount = ""
     }
 }
@@ -252,7 +225,6 @@ const getPurchaseDetail = async () => {
                 'Authorization': 'Bearer ' + store.user.token
             }
         }).then(async (response) => {
-            purchaseDetails.value = response.data.data
             formData.budget_no = response.data.data.purchase_details[0].budget_no
             formData.pr_no = response.data.data.purchase_details[0].pr_no
             formData.po_no = response.data.data.purchase_details[0].po_no
@@ -274,12 +246,13 @@ const getPurchaseDetail = async () => {
             formData.creditor = response.data.data.creditor
             formData.obr_no = response.data.data.obr_no
             if (response.data.data.accounts.length !== 0) {
-                formData.accounts = response.data.data.accounts
+                // formData.accounts = response.data.data.accounts
             }
+            console.log(response.data.data)
             formData.obr_amount = response.data.data.obr_amount || 0
             formData.obr_month = response.data.data.obr_month || ""
             formData.obr_year = response.data.data.obr_year
-            formData.iar = response.data.data.iar
+            formData.iar = response.data.data.purchase_details && response.data.data.purchase_details[0].iar ? true : false
             formData.dv_amount = response.data.data.dv_amount || 0
             formData.dv_month = response.data.data.dv_month || ""
             formData.dv_year = response.data.data.dv_year
@@ -299,10 +272,46 @@ const getPurchaseDetail = async () => {
 }
 
 const saveUpdate = async () => {
-    const validationResult = await v$.value.$validate()
     isLoading.value = true
-    if (validationResult) {
-        console.log("Process")
+
+    if (formData.obr_no != null) {
+        for (let i = 0; i < formData.accounts.length; i++) {
+            if (formData.accounts[i].uacs_id === "" || formData.accounts[i].amount === "") {
+                flag.value = true
+                break;
+            }
+            flag.value = false
+        }
+    }
+
+    if (!flag.value) {
+        backendErrMsg.value = ""
+
+        try {
+            await apiClient.get('/sanctum/csrf-cookie')
+            await apiClient.put(`/api/update-transaction/${router.params.transactionId}`, formData, {
+                headers: {
+                    'Accept': 'application/json',
+                    'Authorization': 'Bearer ' + store.user.token
+                }
+            }).then((response) => {
+                Swal.fire({
+                    title: "Transaction successfully updated.",
+                    icon: "success"
+                })
+            })
+        } catch (err) {
+            console.log(err)
+            if (err.response.status == 422) {
+                backendErrMsg.value = err.response.data.errors
+            } else {
+                Swal.fire({
+                    title: err.response.statusText,
+                    text: err.response.data.message,
+                    icon: "error"
+                })
+            }
+        }
     }
     isLoading.value = false
 }
@@ -350,8 +359,8 @@ watch(() => formData.dv_amount, () => {
                                 class="block text-sm p-2 w-full rounded-md border border-gray-40"
                                 v-model="formData.budget_no" autocomplete="off">
                         </div>
-                        <span class="text-sm text-red-700 font-italic font-bold mb-5" v-for="error in v$.budget_no.$errors"
-                            :key="error.$uid">{{ error.$message }}</span>
+                        <span class="text-sm text-red-700 font-italic mb-5"
+                            v-for="(error, index) in backendErrMsg.budget_no" :key="index">{{ error }}</span>
                     </div>
                     <!-- End Budget No -->
 
@@ -364,8 +373,8 @@ watch(() => formData.dv_amount, () => {
                                 class="block text-sm p-2 w-full rounded-md border border-gray-40"
                                 v-model="formData.pr_no" autocomplete="off">
                         </div>
-                        <span class="text-sm text-red-700 font-italic font-bold mb-5" v-for="error in v$.pr_no.$errors"
-                            :key="error.$uid">{{ error.$message }}</span>
+                        <span class="text-sm text-red-700 font-italic mb-5"
+                            v-for="(error, index) in backendErrMsg.pr_no" :key="index">{{ error }}</span>
                     </div>
                     <!-- End PR No -->
 
@@ -377,6 +386,8 @@ watch(() => formData.dv_amount, () => {
                                 class="block text-sm p-2 w-full rounded-md border border-gray-40"
                                 v-model="formData.po_no" autocomplete="off">
                         </div>
+                        <span class="text-sm text-red-700 font-italic mb-5"
+                            v-for="(error, index) in backendErrMsg.po_no" :key="index">{{ error }}</span>
                     </div>
                     <!-- End PO No -->
                 </div>
@@ -396,6 +407,8 @@ watch(() => formData.dv_amount, () => {
                                     line_item.code }}</option>
                             </select>
                         </div>
+                        <span class="text-sm text-red-700 font-italic mb-5"
+                            v-for="(error, index) in backendErrMsg.line_item" :key="index">{{ error }}</span>
                     </div>
                     <!-- End line items -->
 
@@ -412,6 +425,8 @@ watch(() => formData.dv_amount, () => {
                                         fund_source.code }}</option>
                             </select>
                         </div>
+                        <span class="text-sm text-red-700 font-italic mb-5"
+                            v-for="(error, index) in backendErrMsg.fund_source" :key="index">{{ error }}</span>
                     </div>
                     <!-- End fund source -->
 
@@ -427,6 +442,8 @@ watch(() => formData.dv_amount, () => {
                                     program.program }}</option>
                             </select>
                         </div>
+                        <span class="text-sm text-red-700 font-italic mb-5"
+                            v-for="(error, index) in backendErrMsg.program" :key="index">{{ error }}</span>
                     </div>
                     <!-- End program -->
 
@@ -438,6 +455,8 @@ watch(() => formData.dv_amount, () => {
                                 class="block text-sm p-2 w-full rounded-md border border-gray-40"
                                 v-model="formData.date" autocomplete="off">
                         </div>
+                        <span class="text-sm text-red-700 font-italic mb-5" v-for="(error, index) in backendErrMsg.date"
+                            :key="index">{{ error }}</span>
                     </div>
                     <!-- End date -->
                 </div>
@@ -452,6 +471,8 @@ watch(() => formData.dv_amount, () => {
                             class="block text-sm p-2 w-full rounded-md border border-gray-40"
                             v-model="formData.act_title" autocomplete="off">
                     </div>
+                    <span class="text-sm text-red-700 font-italic mb-5"
+                        v-for="(error, index) in backendErrMsg.activity_title" :key="index">{{ error }}</span>
                 </div>
                 <!-- End of activity/particulars -->
 
@@ -485,6 +506,8 @@ watch(() => formData.dv_amount, () => {
                             class="block text-sm p-2 w-full rounded-md border border-gray-40"
                             v-model="formData.creditor" autocomplete="off">
                     </div>
+                    <span class="text-sm text-red-700 font-italic mb-5" v-for="(error, index) in backendErrMsg.creditor"
+                        :key="index">{{ error }}</span>
                 </div>
                 <!-- End creditor -->
 
@@ -496,6 +519,8 @@ watch(() => formData.dv_amount, () => {
                             class="block text-sm p-2 w-full rounded-md border border-gray-40" v-model="formData.obr_no"
                             autocomplete="off">
                     </div>
+                    <span class="text-sm text-red-700 font-italic mb-5" v-for="(error, index) in backendErrMsg.obr_no"
+                        :key="index">{{ error }}</span>
                 </div>
                 <!-- End OBR no -->
 
@@ -512,11 +537,9 @@ watch(() => formData.dv_amount, () => {
                                 <option value="">--- Please select an account ---</option>
                                 <option v-for="account in uacs" :key="account.id" :value="account.id">{{
                                     account.title
-                                    }}</option>
+                                }}</option>
                             </select>
                         </div>
-                        <span class="text-sm text-red-700 font-italic font-bold mb-5" v-for="error in v$.accounts.$each"
-                            :key="error">{{ error.$message }}</span>
                     </div>
 
                     <div>
@@ -555,6 +578,7 @@ watch(() => formData.dv_amount, () => {
                         </div>
                     </div>
                 </div>
+                <span class="text-sm text-red-700 font-italic mb-5" v-if="flag">Account is required</span>
 
                 <div class="mt-5 flex justify-end">
                     <button class="text-white bg-green-500 mb-2 block p-2 rounded-lg border"
@@ -580,6 +604,8 @@ watch(() => formData.dv_amount, () => {
                                     class="block text-sm p-2 w-full rounded-md border border-gray-40"
                                     v-model="formData.obr_amount" autocomplete="off" readonly>
                             </div>
+                            <span class="text-sm text-red-700 font-italic mb-5"
+                                v-for="(error, index) in backendErrMsg.obr_amount" :key="index">{{ error }}</span>
                         </div>
 
                         <div>
@@ -604,6 +630,8 @@ watch(() => formData.dv_amount, () => {
                                     <option value="12">December</option>
                                 </select>
                             </div>
+                            <span class="text-sm text-red-700 font-italic mb-5"
+                                v-for="(error, index) in backendErrMsg.obr_month" :key="index">{{ error }}</span>
                         </div>
 
                         <div>
@@ -614,6 +642,8 @@ watch(() => formData.dv_amount, () => {
                                     class="block text-sm p-2 w-full rounded-md border border-gray-40"
                                     v-model="formData.obr_year" autocomplete="off">
                             </div>
+                            <span class="text-sm text-red-700 font-italic mb-5"
+                                v-for="(error, index) in backendErrMsg.obr_year" :key="index">{{ error }}</span>
                         </div>
                     </div>
                 </div>
@@ -627,6 +657,8 @@ watch(() => formData.dv_amount, () => {
                     <label for="iar" class="ms-2 text-md font-bold text-gray-900">Is inspection and acceptance
                         done?</label>
                 </div>
+                <span class="text-sm text-red-700 font-italic mb-5" v-for="(error, index) in backendErrMsg.iar"
+                    :key="index">{{ error }}</span>
                 <!-- End IAR no -->
 
                 <!-- Disbursement -->
@@ -645,6 +677,8 @@ watch(() => formData.dv_amount, () => {
                                     class="block text-sm p-2 w-full rounded-md border border-gray-40"
                                     v-model="formData.dv_amount" autocomplete="off">
                             </div>
+                            <span class="text-sm text-red-700 font-italic mb-5"
+                                v-for="(error, index) in backendErrMsg.dv_amount" :key="index">{{ error }}</span>
                         </div>
 
                         <div>
@@ -652,7 +686,7 @@ watch(() => formData.dv_amount, () => {
                                 Disbursed</label>
                             <div class="relative">
                                 <select name="dv_month" id="dv_month"
-                                    class="block text-sm p-2 w-full rounded-md border border-gray-40 bg-white">
+                                    class="block text-sm p-2 w-full rounded-md border border-gray-40 bg-white" v-model="formData.dv_month">
                                     <option value="">--- Please select a month ---</option>
                                     <option value="1">January</option>
                                     <option value="2">February</option>
@@ -668,6 +702,8 @@ watch(() => formData.dv_amount, () => {
                                     <option value="12">December</option>
                                 </select>
                             </div>
+                            <span class="text-sm text-red-700 font-italic mb-5"
+                                v-for="(error, index) in backendErrMsg.dv_month" :key="index">{{ error }}</span>
                         </div>
 
                         <div>
@@ -678,6 +714,8 @@ watch(() => formData.dv_amount, () => {
                                     class="block text-sm p-2 w-full rounded-md border border-gray-40"
                                     v-model="formData.dv_year" autocomplete="off">
                             </div>
+                            <span class="text-sm text-red-700 font-italic mb-5"
+                                v-for="(error, index) in backendErrMsg.dv_year" :key="index">{{ error }}</span>
                         </div>
                     </div>
 
@@ -689,6 +727,8 @@ watch(() => formData.dv_amount, () => {
                                 class="block text-sm p-2 w-full rounded-md border border-gray-40"
                                 v-model="formData.dv_no">
                         </div>
+                        <span class="text-sm text-red-700 font-italic mb-5"
+                            v-for="(error, index) in backendErrMsg.dv_no" :key="index">{{ error }}</span>
                     </div>
                 </div>
                 <!-- End disbursement -->
@@ -713,6 +753,8 @@ watch(() => formData.dv_amount, () => {
                         <input type="text" name="ada_no" id="ada_no"
                             class="block text-sm p-2 w-full rounded-md border border-gray-40" v-model="formData.ada_no">
                     </div>
+                    <span class="text-sm text-red-700 font-italic mb-5"
+                            v-for="(error, index) in backendErrMsg.ada_no" :key="index">{{ error }}</span>
                 </div>
                 <!-- End ADA -->
 
