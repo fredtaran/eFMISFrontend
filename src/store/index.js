@@ -1,6 +1,5 @@
 import apiClient from "@/services/apiClient"
 import { defineStore } from "pinia"
-import { useRouter } from "vue-router"
 
 export const useUserStore = defineStore({
     id: 'user',
@@ -34,7 +33,7 @@ export const useUserStore = defineStore({
                         'Accept': 'application/json',
                         'Authorization': 'Bearer ' + this.user?.token,
                     },
-                }).then((response) => {
+                }).then(() => {
                     this.user = null
                 })
             } catch (err) {

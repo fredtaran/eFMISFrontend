@@ -6,16 +6,12 @@ import PrTransactionDetails from '@/components/PrTransactionDetails.vue'
 import Loader from '@/components/Loader.vue'
 import Logs from '@/components/Logs.vue'
 import apiClient from '@/services/apiClient'
-import { useUserStore } from '@/store'
 import Swal from 'sweetalert2'
+import { useUserStore } from '@/store'
 import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
 
 // Initialize store
 const store = useUserStore()
-
-// Initialize router
-const router = useRouter()
 
 // Initialize variables
 const isLoading = ref(false)

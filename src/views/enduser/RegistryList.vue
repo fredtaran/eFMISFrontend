@@ -3,19 +3,15 @@ import EnduserNavAndSidebar from '@/components/enduser/NavAndSidebar.vue'
 import NewPurchaseRequest from '@/components/NewPurchaseRequest.vue'
 import ForwardDocument from '@/components/ForwardModal.vue'
 import PrTransactionDetails from '@/components/PrTransactionDetails.vue'
+import Swal from 'sweetalert2'
 import Logs from '@/components/Logs.vue'
 import Loader from '@/components/Loader.vue'
 import apiClient from '@/services/apiClient'
 import { useUserStore } from '@/store'
-import Swal from 'sweetalert2'
 import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
 
 // Initialize store
 const store = useUserStore()
-
-// Initialize router
-const router = useRouter()
 
 // Initialize variables
 const search = ref('')
@@ -284,20 +280,22 @@ onMounted(() => {
                                 <button type="button"
                                     class="p-2 mx-0.5 bg-[#26A69A] rounded-full border-none text-white hover:bg-[#004D40] hover:border hover:shadow-lg hover:shadow-[#004D40] transition duration-150 ease-in-out"
                                     title="Receive" @click.prevent="receiveTransaction(props.item.transaction_id)"
-                                    v-if="props.item.transaction.to == store.user.user.id && !props.item.transaction.received">
+                                    v-if="props.item.transaction.to == store.user?.user.id && !props.item.transaction.received">
                                     <v-icon>mdi-download-outline</v-icon>
                                 </button>
 
                                 <button type="button"
                                     class="p-2 mx-0.5 bg-[#26A69A] rounded-full border-none text-white hover:bg-[#004D40] hover:border hover:shadow-lg hover:shadow-[#004D40] transition duration-150 ease-in-out"
-                                    title="Forward" @click.prevent="openForwardModal(props.item.transaction_id)" v-else-if="props.item.transaction.to == store.user.user.id && props.item.transaction.received">
+                                    title="Forward" @click.prevent="openForwardModal(props.item.transaction_id)"
+                                    v-else-if="props.item.transaction.to == store.user?.user.id && props.item.transaction.received">
                                     <v-icon>mdi-share-outline</v-icon>
                                 </button>
-                                
+
                                 <button type="button"
                                     class="p-2 mx-0.5 bg-[#EF5350] rounded-full border-none text-white hover:bg-[#B71C1C] hover:border hover:shadow-lg hover:shadow-[#B71C1C] transition duration-150 ease-in-out"
                                     :class="{ 'opacity-50 cursor-not-allowed': props.item.ada_no }" title="Retract"
-                                    @click.prevent="retractTransaction(props.item.transaction_id)" v-else-if="store.user.user.id == props.item.transaction.from && !props.item.transaction.received">
+                                    @click.prevent="retractTransaction(props.item.transaction_id)"
+                                    v-else-if="store.user?.user.id == props.item.transaction.from && !props.item.transaction.received">
                                     <v-icon>mdi-share-off</v-icon>
                                 </button>
                             </td>

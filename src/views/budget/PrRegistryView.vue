@@ -246,9 +246,8 @@ const getPurchaseDetail = async () => {
             formData.creditor = response.data.data.creditor
             formData.obr_no = response.data.data.obr_no
             if (response.data.data.accounts.length !== 0) {
-                // formData.accounts = response.data.data.accounts
+                formData.accounts = response.data.data.accounts
             }
-            console.log(response.data.data)
             formData.obr_amount = response.data.data.obr_amount || 0
             formData.obr_month = response.data.data.obr_month || ""
             formData.obr_year = response.data.data.obr_year
@@ -259,6 +258,7 @@ const getPurchaseDetail = async () => {
             formData.dv_no = response.data.data.dv_no
             formData.ada_no = response.data.data.ada_no
             formData.remarks = response.data.data.remarks
+            formData.pr_id = response.data.data.purchase_details[0].id
         })
     } catch (err) {
         console.log(err)
@@ -357,7 +357,7 @@ watch(() => formData.dv_amount, () => {
                         <div class="relative">
                             <input type="text" id="budget_no" name="budget_no"
                                 class="block text-sm p-2 w-full rounded-md border border-gray-40"
-                                v-model="formData.budget_no" autocomplete="off">
+                                v-model="formData.budget_no" autocomplete="off" :disabled="store.user.user.roles[0].name !== 'budget'">
                         </div>
                         <span class="text-sm text-red-700 font-italic mb-5"
                             v-for="(error, index) in backendErrMsg.budget_no" :key="index">{{ error }}</span>
@@ -371,7 +371,7 @@ watch(() => formData.dv_amount, () => {
                         <div class="relative">
                             <input type="text" id="pr_no" name="pr_no"
                                 class="block text-sm p-2 w-full rounded-md border border-gray-40"
-                                v-model="formData.pr_no" autocomplete="off">
+                                v-model="formData.pr_no" autocomplete="off" :disabled="store.user.user.roles[0].name !== 'procurement'">
                         </div>
                         <span class="text-sm text-red-700 font-italic mb-5"
                             v-for="(error, index) in backendErrMsg.pr_no" :key="index">{{ error }}</span>
@@ -384,7 +384,7 @@ watch(() => formData.dv_amount, () => {
                         <div class="relative">
                             <input type="text" id="po_no" name="po_no"
                                 class="block text-sm p-2 w-full rounded-md border border-gray-40"
-                                v-model="formData.po_no" autocomplete="off">
+                                v-model="formData.po_no" autocomplete="off" :disabled="store.user.user.roles[0].name !== 'procurement'">
                         </div>
                         <span class="text-sm text-red-700 font-italic mb-5"
                             v-for="(error, index) in backendErrMsg.po_no" :key="index">{{ error }}</span>
@@ -401,7 +401,7 @@ watch(() => formData.dv_amount, () => {
                         <div class="relative">
                             <select name="line_item" id="line_item"
                                 class="block text-sm w-full p-2 rounded-md border border-gray-40 bg-white"
-                                v-model="formData.line_item" @change="getFundSources">
+                                v-model="formData.line_item" @change="getFundSources" :disabled="store.user.user.roles[0].name !== 'budget'">
                                 <option value="">--- Please select a line item ---</option>
                                 <option v-for="line_item in lineItems" :key="line_item.id" :value="line_item.id">{{
                                     line_item.code }}</option>
@@ -418,7 +418,7 @@ watch(() => formData.dv_amount, () => {
                         <div class="relative">
                             <select name="fund_source" id="fund_source"
                                 class="block text-sm w-full p-2 rounded-md border border-gray-40 bg-white"
-                                v-model="formData.fund_source" :disabled="asyncLoader" @change="getPrograms">
+                                v-model="formData.fund_source" :disabled="asyncLoader || store.user.user.roles[0].name !== 'budget'" @change="getPrograms">
                                 <option value="">--- Please select a fund source ---</option>
                                 <option v-for="fund_source in fundSources" :key="fund_source.id"
                                     :value="fund_source.id">{{
@@ -436,7 +436,7 @@ watch(() => formData.dv_amount, () => {
                         <div class="relative">
                             <select name="program" id="program"
                                 class="block text-sm w-full p-2 rounded-md border border-gray-40 bg-white"
-                                v-model="formData.program" :disabled="asyncLoader">
+                                v-model="formData.program" :disabled="asyncLoader || store.user.user.roles[0].name !== 'budget'">
                                 <option value="">--- Please select a program ---</option>
                                 <option v-for="program in programs" :key="program.id" :value="program.id">{{
                                     program.program }}</option>
@@ -453,7 +453,7 @@ watch(() => formData.dv_amount, () => {
                         <div class="relative">
                             <input type="date" id="date" name="date"
                                 class="block text-sm p-2 w-full rounded-md border border-gray-40"
-                                v-model="formData.date" autocomplete="off">
+                                v-model="formData.date" autocomplete="off" :disabled="store.user.user.roles[0].name !== 'budget'">
                         </div>
                         <span class="text-sm text-red-700 font-italic mb-5" v-for="(error, index) in backendErrMsg.date"
                             :key="index">{{ error }}</span>
@@ -504,7 +504,7 @@ watch(() => formData.dv_amount, () => {
                     <div class="relative">
                         <input type="text" id="creditor" name="creditor"
                             class="block text-sm p-2 w-full rounded-md border border-gray-40"
-                            v-model="formData.creditor" autocomplete="off">
+                            v-model="formData.creditor" autocomplete="off" :disabled="store.user.user.roles[0].name !== 'budget'">
                     </div>
                     <span class="text-sm text-red-700 font-italic mb-5" v-for="(error, index) in backendErrMsg.creditor"
                         :key="index">{{ error }}</span>
@@ -517,7 +517,7 @@ watch(() => formData.dv_amount, () => {
                     <div class="relative">
                         <input type="text" id="obr_no" name="obr_no"
                             class="block text-sm p-2 w-full rounded-md border border-gray-40" v-model="formData.obr_no"
-                            autocomplete="off">
+                            autocomplete="off" :disabled="store.user.user.roles[0].name !== 'budget'">
                     </div>
                     <span class="text-sm text-red-700 font-italic mb-5" v-for="(error, index) in backendErrMsg.obr_no"
                         :key="index">{{ error }}</span>
@@ -533,7 +533,7 @@ watch(() => formData.dv_amount, () => {
                         <div class="relative">
                             <select name="item.uacs_id" :id="`uacs_id_${i}`"
                                 class="block text-sm p-2 w-full rounded-md border border-gray-40 bg-white"
-                                v-model="item.uacs_id" @change="getAccountCode(i, $event)">
+                                v-model="item.uacs_id" @change="getAccountCode(i, $event)" :disabled="store.user.user.roles[0].name !== 'budget'">
                                 <option value="">--- Please select an account ---</option>
                                 <option v-for="account in uacs" :key="account.id" :value="account.id">{{
                                     account.title
@@ -570,7 +570,7 @@ watch(() => formData.dv_amount, () => {
                         <div class="flex items-center">
                             <input type="number" step="0.01" min="0"
                                 class="block text-sm p-2 w-full rounded-md border border-gray-40" :id="`amount_${i}`"
-                                v-model="item.amount" autocomplete="off" @input="calculate_unpaid">
+                                v-model="item.amount" autocomplete="off" @input="calculate_unpaid" :disabled="store.user.user.roles[0].name !== 'budget'">
 
                             <button @click.prevent="removeAccount(i)" class="text-red-900 text-lg font-extrabold">
                                 <v-icon>mdi-alpha-x</v-icon>
@@ -582,7 +582,7 @@ watch(() => formData.dv_amount, () => {
 
                 <div class="mt-5 flex justify-end">
                     <button class="text-white bg-green-500 mb-2 block p-2 rounded-lg border"
-                        @click.prevent="addAccount">
+                        @click.prevent="addAccount" :disabled="store.user.user.roles[0].name !== 'budget'" :class="{ 'cursor-not-allowed': store.user.user.roles[0].name !== 'budget' }">
                         <v-icon>mdi-plus</v-icon> Accounts
                     </button>
                 </div>
@@ -614,7 +614,7 @@ watch(() => formData.dv_amount, () => {
                             <div class="relative">
                                 <select name="obr_month" id="month_obligated"
                                     class="block text-sm p-2 w-full rounded-md border border-gray-40 bg-white"
-                                    v-model="formData.obr_month">
+                                    v-model="formData.obr_month" :disabled="store.user.user.roles[0].name !== 'budget'">
                                     <option value="">--- Please select a month ---</option>
                                     <option value="1">January</option>
                                     <option value="2">February</option>
@@ -640,7 +640,7 @@ watch(() => formData.dv_amount, () => {
                             <div class="relative">
                                 <input type="text" name="obr_year" id="obr_year"
                                     class="block text-sm p-2 w-full rounded-md border border-gray-40"
-                                    v-model="formData.obr_year" autocomplete="off">
+                                    v-model="formData.obr_year" autocomplete="off" :disabled="store.user.user.roles[0].name !== 'budget'">
                             </div>
                             <span class="text-sm text-red-700 font-italic mb-5"
                                 v-for="(error, index) in backendErrMsg.obr_year" :key="index">{{ error }}</span>
@@ -653,7 +653,7 @@ watch(() => formData.dv_amount, () => {
                 <div class="mt-2">
                     <input id="iar" type="checkbox"
                         class="w-6 h-6 text-blue-600 bg-gray-100 rounded focus:ring-blue-500 focus:ring-2"
-                        v-model="formData.iar" style="border: 1px solid black">
+                        v-model="formData.iar" style="border: 1px solid black" :disabled="store.user.user.roles[0].name !== 'supply'">
                     <label for="iar" class="ms-2 text-md font-bold text-gray-900">Is inspection and acceptance
                         done?</label>
                 </div>
@@ -675,7 +675,7 @@ watch(() => formData.dv_amount, () => {
                             <div class="relative">
                                 <input type="text" name="dv_amount" id="dv_amount"
                                     class="block text-sm p-2 w-full rounded-md border border-gray-40"
-                                    v-model="formData.dv_amount" autocomplete="off">
+                                    v-model="formData.dv_amount" autocomplete="off" :disabled="store.user.user.roles[0].name !== 'accounting'">
                             </div>
                             <span class="text-sm text-red-700 font-italic mb-5"
                                 v-for="(error, index) in backendErrMsg.dv_amount" :key="index">{{ error }}</span>
@@ -686,7 +686,7 @@ watch(() => formData.dv_amount, () => {
                                 Disbursed</label>
                             <div class="relative">
                                 <select name="dv_month" id="dv_month"
-                                    class="block text-sm p-2 w-full rounded-md border border-gray-40 bg-white" v-model="formData.dv_month">
+                                    class="block text-sm p-2 w-full rounded-md border border-gray-40 bg-white" v-model="formData.dv_month" :disabled="store.user.user.roles[0].name !== 'accounting'">
                                     <option value="">--- Please select a month ---</option>
                                     <option value="1">January</option>
                                     <option value="2">February</option>
@@ -712,7 +712,7 @@ watch(() => formData.dv_amount, () => {
                             <div class="relative">
                                 <input type="number" name="dv_year" id="dv_year"
                                     class="block text-sm p-2 w-full rounded-md border border-gray-40"
-                                    v-model="formData.dv_year" autocomplete="off">
+                                    v-model="formData.dv_year" autocomplete="off" :disabled="store.user.user.roles[0].name !== 'accounting'"> 
                             </div>
                             <span class="text-sm text-red-700 font-italic mb-5"
                                 v-for="(error, index) in backendErrMsg.dv_year" :key="index">{{ error }}</span>
@@ -725,7 +725,7 @@ watch(() => formData.dv_amount, () => {
                         <div class="relative">
                             <input type="text" name="dv_no" id="dv_no"
                                 class="block text-sm p-2 w-full rounded-md border border-gray-40"
-                                v-model="formData.dv_no">
+                                v-model="formData.dv_no" readonly>
                         </div>
                         <span class="text-sm text-red-700 font-italic mb-5"
                             v-for="(error, index) in backendErrMsg.dv_no" :key="index">{{ error }}</span>
@@ -751,7 +751,7 @@ watch(() => formData.dv_amount, () => {
                         No.</label>
                     <div class="relative">
                         <input type="text" name="ada_no" id="ada_no"
-                            class="block text-sm p-2 w-full rounded-md border border-gray-40" v-model="formData.ada_no">
+                            class="block text-sm p-2 w-full rounded-md border border-gray-40" v-model="formData.ada_no" :disabled="store.user.user.roles[0].name !== 'cashier'">
                     </div>
                     <span class="text-sm text-red-700 font-italic mb-5"
                             v-for="(error, index) in backendErrMsg.ada_no" :key="index">{{ error }}</span>
