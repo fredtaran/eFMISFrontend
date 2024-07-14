@@ -2,11 +2,12 @@
 import RdNavAndSidebar from '@/components/rd/NavAndSidebar.vue'
 import NewPurchaseRequest from '@/components/NewPurchaseRequest.vue'
 import ForwardDocument from '@/components/ForwardModal.vue'
+import PrTransactionDetails from '@/components/PrTransactionDetails.vue'
 import Loader from '@/components/Loader.vue'
 import Logs from '@/components/Logs.vue'
+import Swal from 'sweetalert2'
 import apiClient from '@/services/apiClient'
 import { useUserStore } from '@/store'
-import Swal from 'sweetalert2'
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -23,6 +24,7 @@ const purchaseRequests = ref()
 const isFetchingData = ref(false)
 const isAddPrModalOpen = ref(false)
 const isLogModalOpen = ref(false)
+const isTransactionDetailModalOpen = ref(false)
 const isForwardModalOpen = ref(false)
 const transactionId = ref(0)
 
@@ -112,6 +114,16 @@ const closeForwardModal = () => {
     transactionId.value = 0
 }
 
+const openTransactionDetailModal = (id) => {
+    isTransactionDetailModalOpen.value = true
+    transactionId.value = id
+}
+
+const closeTransactionDetailModal = () => {
+    isTransactionDetailModalOpen.value = false
+    transactionId.value = 0
+}
+
 const receiveTransaction = async (id) => {
     isLoading.value = true
     try {
@@ -152,6 +164,8 @@ onMounted(() => {
     <Logs :is-logs-modal-open="isLogModalOpen" :transaction-id="transactionId" @close="closeLogModal"></Logs>
     <ForwardDocument :is-forward-modal-open="isForwardModalOpen" :transaction-id="transactionId"
         @close="closeForwardModal"></ForwardDocument>
+    <PrTransactionDetails :is-transaction-detail-modal-open="isTransactionDetailModalOpen"
+        :transaction-id="transactionId" @close="closeTransactionDetailModal"></PrTransactionDetails>
 
     <RdNavAndSidebar>
         <h1 class="text-2xl font-bold mb-1">
@@ -228,7 +242,7 @@ onMounted(() => {
 
                                 <button type="button"
                                     class="p-2 mx-0.5 bg-[#5C6BC0] rounded-full border-none text-white hover:border hover:shadow-lg hover:bg-[#1A237E] hover:shadow-[#1A237E] transition duration-150 ease-in-out"
-                                    title="View Transaction" @click.prevent="transactionDetails(props.item.id)">
+                                    title="View Transaction" @click.prevent="openTransactionDetailModal(props.item.id)">
                                     <v-icon>mdi-eye-outline</v-icon>
                                 </button>
 

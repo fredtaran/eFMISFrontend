@@ -2,11 +2,12 @@
 import CaoNavAndSidebar from '@/components/cao/NavAndSidebar.vue'
 import NewPurchaseRequest from '@/components/NewPurchaseRequest.vue'
 import ForwardDocument from '@/components/ForwardModal.vue'
+import PrTransactionDetails from '@/components/PrTransactionDetails.vue'
 import Loader from '@/components/Loader.vue'
 import Logs from '@/components/Logs.vue'
 import apiClient from '@/services/apiClient'
-import { useUserStore } from '@/store'
 import Swal from 'sweetalert2'
+import { useUserStore } from '@/store'
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -23,6 +24,7 @@ const purchaseRequests = ref()
 const isFetchingData = ref(false)
 const isAddPrModalOpen = ref(false)
 const isLogModalOpen = ref(false)
+const isTransactionDetailModalOpen = ref(false)
 const isForwardModalOpen = ref(false)
 const transactionId = ref(0)
 
@@ -113,6 +115,16 @@ const closeForwardModal = () => {
     getPurchaseRequest()
 }
 
+const openTransactionDetailModal = (id) => {
+    isTransactionDetailModalOpen.value = true
+    transactionId.value = id
+}
+
+const closeTransactionDetailModal = () => {
+    isTransactionDetailModalOpen.value = false
+    transactionId.value = 0
+}
+
 const receiveTransaction = async (id) => {
     isLoading.value = true
     try {
@@ -181,6 +193,8 @@ onMounted(() => {
     <Logs :is-logs-modal-open="isLogModalOpen" :transaction-id="transactionId" @close="closeLogModal"></Logs>
     <ForwardDocument :is-forward-modal-open="isForwardModalOpen" :transaction-id="transactionId"
         @close="closeForwardModal"></ForwardDocument>
+    <PrTransactionDetails :is-transaction-detail-modal-open="isTransactionDetailModalOpen"
+        :transaction-id="transactionId" @close="closeTransactionDetailModal"></PrTransactionDetails>
 
     <CaoNavAndSidebar>
         <h1 class="text-2xl font-bold mb-1">
@@ -252,7 +266,13 @@ onMounted(() => {
                                 <button type="button"
                                     class="p-2 mx-0.5 bg-[#26C6DA] rounded-full border-none text-white hover:border hover:shadow-lg hover:bg-[#006064] hover:shadow-[#006064] transition duration-150 ease-in-out"
                                     title="View Logs" @click.prevent="openLogModal(props.item.id)">
-                                    <v-icon>mdi-eye</v-icon>
+                                    <v-icon>mdi-file-eye-outline</v-icon>
+                                </button>
+
+                                <button type="button"
+                                    class="p-2 mx-0.5 bg-[#5C6BC0] rounded-full border-none text-white hover:border hover:shadow-lg hover:bg-[#1A237E] hover:shadow-[#1A237E] transition duration-150 ease-in-out"
+                                    title="View Transaction" @click.prevent="openTransactionDetailModal(props.item.id)">
+                                    <v-icon>mdi-eye-outline</v-icon>
                                 </button>
 
                                 <button type="button"
@@ -265,7 +285,7 @@ onMounted(() => {
                             </td>
 
                             <td class="flex justify-center items-center"
-                                v-else-if="store.user.user.id == props.item.transaction.from && !props.item.transaction.received">
+                                v-else-if="store.user?.user.id == props.item.transaction.from && !props.item.transaction.received">
                                 <button type="button"
                                     class="p-2 mx-0.5 bg-[#EF5350] rounded-full border-none text-white hover:bg-[#B71C1C] hover:border hover:shadow-lg hover:shadow-[#B71C1C] transition duration-150 ease-in-out"
                                     :class="{ 'opacity-50 cursor-not-allowed': props.item.ada_no }" title="Retract"
