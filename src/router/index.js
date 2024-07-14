@@ -37,6 +37,11 @@ import BudgetRegistryListView from '@/views/budget/RegistryList.vue'
 import BudgetAllocationView from '@/views/budget/AllocationView.vue'
 import BudgetPrRegistryView from '@/views/budget/PrRegistryView.vue'
 
+// Import for the procurement routes
+import ProcurementDashboardView from '@/views/procurement/ProcurementDashboardView.vue'
+import ProcurementRegistryListView from '@/views/procurement/RegistryList.vue'
+import ProcurementPrRegistryView from '@/views/procurement/PrRegistryView.vue'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -203,6 +208,28 @@ const router = createRouter({
       component: RdRegistryListView,
       meta: { requiresAuth: true, roles: ['rd'] }
     },
+
+    /**
+     * Routes for the procurement
+     */
+    {
+      path: '/procurement',
+      name: 'procurement',
+      component: ProcurementDashboardView,
+      meta: { requiresAuth: true, roles: ['procurement'] }
+    },
+    {
+      path: '/procurement/registry-list',
+      name: 'procurement-registry-list',
+      component: ProcurementRegistryListView,
+      meta: { requiresAuth: true, roles: ['procurement'] }
+    },
+    {
+      path: '/procurement/pr-registry/:transactionId',
+      name: 'procurement-pr-registry',
+      component: ProcurementPrRegistryView,
+      meta: { requiresAuth: true, roles: ['procurement'] }
+    },
   ]
 })
 
@@ -239,6 +266,8 @@ router.beforeEach((to, from, next) => {
           next({ name: 'chief' });
         } else if (roles.includes('twg')) {
           next({ name: 'twg' });
+        } else if (roles.includes('procurement')) {
+          next({ name: 'procurement' });
         } else {
           next(); // Proceed to the requested route
         }
@@ -268,6 +297,8 @@ router.beforeEach((to, from, next) => {
         next({ name: 'chief' });
       } else if (roles.includes('twg')) {
         next({ name: 'twg' });
+      } else if (roles.includes('procurement')) {
+        next({ name: 'procurement' });
       } else {
         next();
       }

@@ -112,6 +112,7 @@ const openForwardModal = (id) => {
 const closeForwardModal = () => {
     isForwardModalOpen.value = false
     transactionId.value = 0
+    getPurchaseRequest()
 }
 
 const openTransactionDetailModal = (id) => {
@@ -136,6 +137,34 @@ const receiveTransaction = async (id) => {
         }).then((response) => {
             Swal.fire({
                 title: "Transaction successfully received",
+                icon: "success"
+            }).then(() => {
+                getPurchaseRequest()
+            })
+        })
+    } catch (err) {
+        console.log(err)
+        Swal.fire({
+            title: err.response.statusText,
+            text: err.response.data.message,
+            icon: "error"
+        })
+    }
+    isLoading.value = false
+}
+
+const retractTransaction = async (id) => {
+    isLoading.value = true
+    try {
+        await apiClient.get('/sanctum/csrf-cookie')
+        await apiClient.put(`/api/retract-transaction/${id}`, {}, {
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': 'Bearer ' + store.user.token
+            }
+        }).then((response) => {
+            Swal.fire({
+                title: "Transaction successfully retracted",
                 icon: "success"
             }).then(() => {
                 getPurchaseRequest()
@@ -252,6 +281,17 @@ onMounted(() => {
                                     @click.prevent="openForwardModal(props.item.transaction_id)"
                                     :disabled="props.item.ada_no">
                                     <v-icon>mdi-share-outline</v-icon>
+                                </button>
+                            </td>
+
+                            <td class="flex justify-center items-center"
+                                v-else-if="store.user?.user.id == props.item.transaction.from && !props.item.transaction.received">
+                                <button type="button"
+                                    class="p-2 mx-0.5 bg-[#EF5350] rounded-full border-none text-white hover:bg-[#B71C1C] hover:border hover:shadow-lg hover:shadow-[#B71C1C] transition duration-150 ease-in-out"
+                                    :class="{ 'opacity-50 cursor-not-allowed': props.item.ada_no }" title="Retract"
+                                    @click.prevent="retractTransaction(props.item.transaction_id)"
+                                    :disabled="props.item.ada_no">
+                                    <v-icon>mdi-share-off</v-icon>
                                 </button>
                             </td>
 
