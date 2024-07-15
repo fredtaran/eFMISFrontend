@@ -26,7 +26,7 @@ const headers = ref([
     },
     {
         align: 'center',
-        key: 'role',
+        key: 'roles[0].name',
         title: 'Role'
     },
     {
