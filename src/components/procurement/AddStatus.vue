@@ -68,6 +68,8 @@ const saveStatus = async () => {
                     title: "Status update successfully added to the activity logs",
                     icon: 'success'
                 }).then(() => {
+                    formData.status = ""
+                    v$.value.$reset()
                     emit('close')
                 })
             })

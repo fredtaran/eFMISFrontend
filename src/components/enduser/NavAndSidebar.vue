@@ -96,10 +96,10 @@ const logout = async () => {
                             </div>
                             <ul class="py-1" role="none">
                                 <li>
-                                    <button @click.prevent="logout"
+                                    <a @click.prevent="logout"
                                         class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-300"
                                         role="menuItem">Signout
-                                    </button>
+                                    </a>
                                 </li>
                             </ul>
                         </div>

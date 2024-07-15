@@ -42,6 +42,11 @@ import ProcurementDashboardView from '@/views/procurement/ProcurementDashboardVi
 import ProcurementRegistryListView from '@/views/procurement/RegistryList.vue'
 import ProcurementPrRegistryView from '@/views/procurement/PrRegistryView.vue'
 
+// Import for the accounting routes
+import AccountingDashboardView from '@/views/accounting/AccountingDashboardView.vue'
+import AccountingPrRegistryListView from '@/views/accounting/RegistryList.vue'
+import AccountingPrRegistryView from '@/views/accounting/PrRegistryView.vue'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -230,6 +235,28 @@ const router = createRouter({
       component: ProcurementPrRegistryView,
       meta: { requiresAuth: true, roles: ['procurement'] }
     },
+
+    /**
+     * Routes for the accounting
+     */
+    {
+      path: '/accounting',
+      name: 'accounting',
+      component: AccountingDashboardView,
+      meta: { requiresAuth: true, roles: ['accounting'] }
+    },
+    {
+      path: '/accounting/registry-list',
+      name: 'accounting-registry-list',
+      component: AccountingPrRegistryListView,
+      meta: { requiresAuth: true, roles: ['accounting'] }
+    },
+    {
+      path: '/accounting/pr-registry/:transactionId',
+      name: 'accounting-pr-registry',
+      component: AccountingPrRegistryView,
+      meta: { requiresAuth: true, roles: ['accounting'] }
+    },
   ]
 })
 
@@ -268,6 +295,8 @@ router.beforeEach((to, from, next) => {
           next({ name: 'twg' });
         } else if (roles.includes('procurement')) {
           next({ name: 'procurement' });
+        } else if (roles.includes('accounting')) {
+          next({ name: 'accounting' });
         } else {
           next(); // Proceed to the requested route
         }
@@ -299,6 +328,8 @@ router.beforeEach((to, from, next) => {
         next({ name: 'twg' });
       } else if (roles.includes('procurement')) {
         next({ name: 'procurement' });
+      } else if (roles.includes('accounting')) {
+        next({ name: 'accounting' });
       } else {
         next();
       }
