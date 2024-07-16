@@ -47,6 +47,10 @@ import AccountingDashboardView from '@/views/accounting/AccountingDashboardView.
 import AccountingPrRegistryListView from '@/views/accounting/RegistryList.vue'
 import AccountingPrRegistryView from '@/views/accounting/PrRegistryView.vue'
 
+// Import for the records route
+import RecordsDashboardView from '@/views/records/RecordsDashboardView.vue'
+import RecordsPrRegistryListView from '@/views/records/RegistryList.vue'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -257,6 +261,22 @@ const router = createRouter({
       component: AccountingPrRegistryView,
       meta: { requiresAuth: true, roles: ['accounting'] }
     },
+
+    /**
+     * Routes for the records
+     */
+    {
+      path: '/records',
+      name: 'records',
+      component: RecordsDashboardView,
+      meta: { requiresAuth: true, roles: ['records'] }
+    },
+    {
+      path: '/records/registry-list',
+      name: 'records-registry-list',
+      component: RecordsPrRegistryListView,
+      meta: { requiresAuth: true, roles: ['records'] }
+    },
   ]
 })
 
@@ -297,6 +317,8 @@ router.beforeEach((to, from, next) => {
           next({ name: 'procurement' });
         } else if (roles.includes('accounting')) {
           next({ name: 'accounting' });
+        } else if (roles.includes('records')) {
+          next({ name: 'records' });
         } else {
           next(); // Proceed to the requested route
         }
@@ -330,6 +352,8 @@ router.beforeEach((to, from, next) => {
         next({ name: 'procurement' });
       } else if (roles.includes('accounting')) {
         next({ name: 'accounting' });
+      } else if (roles.includes('records')) {
+        next({ name: 'records' });
       } else {
         next();
       }
