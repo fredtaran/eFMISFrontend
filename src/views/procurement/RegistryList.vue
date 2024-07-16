@@ -313,7 +313,7 @@ onMounted(() => {
                             </td>
 
                             <td class="flex justify-center items-center"
-                                v-else-if="store.user.user.id == props.item.transaction.from && !props.item.transaction.received">
+                                v-else-if="store.user?.user.id == props.item.transaction.from && !props.item.transaction.received">
                                 <button type="button"
                                     class="p-2 mx-0.5 bg-[#EF5350] rounded-full border-none text-white hover:bg-[#B71C1C] hover:border hover:shadow-lg hover:shadow-[#B71C1C] transition duration-150 ease-in-out"
                                     :class="{ 'opacity-50 cursor-not-allowed': props.item.ada_no }" title="Retract"

@@ -675,7 +675,7 @@ watch(() => formData.dv_amount, () => {
                             <div class="relative">
                                 <input type="text" name="dv_amount" id="dv_amount"
                                     class="block text-sm p-2 w-full rounded-md border border-gray-40"
-                                    v-model="formData.dv_amount" autocomplete="off" :disabled="store.user.user.roles[0].name !== 'accounting' || formData.iar">
+                                    v-model="formData.dv_amount" autocomplete="off" :disabled="store.user.user.roles[0].name !== 'accounting' || !formData.iar">
                             </div>
                             <span class="text-sm text-red-700 font-italic mb-5"
                                 v-for="(error, index) in backendErrMsg.dv_amount" :key="index">{{ error }}</span>
@@ -686,7 +686,7 @@ watch(() => formData.dv_amount, () => {
                                 Disbursed</label>
                             <div class="relative">
                                 <select name="dv_month" id="dv_month"
-                                    class="block text-sm p-2 w-full rounded-md border border-gray-40 bg-white" v-model="formData.dv_month" :disabled="store.user.user.roles[0].name !== 'accounting' || formData.iar">
+                                    class="block text-sm p-2 w-full rounded-md border border-gray-40 bg-white" v-model="formData.dv_month" :disabled="store.user.user.roles[0].name !== 'accounting' || !formData.iar">
                                     <option value="">--- Please select a month ---</option>
                                     <option value="1">January</option>
                                     <option value="2">February</option>
@@ -712,7 +712,7 @@ watch(() => formData.dv_amount, () => {
                             <div class="relative">
                                 <input type="number" name="dv_year" id="dv_year"
                                     class="block text-sm p-2 w-full rounded-md border border-gray-40"
-                                    v-model="formData.dv_year" autocomplete="off" :disabled="store.user.user.roles[0].name !== 'accounting' || formData.iar"> 
+                                    v-model="formData.dv_year" autocomplete="off" :disabled="store.user.user.roles[0].name !== 'accounting' || !formData.iar"> 
                             </div>
                             <span class="text-sm text-red-700 font-italic mb-5"
                                 v-for="(error, index) in backendErrMsg.dv_year" :key="index">{{ error }}</span>

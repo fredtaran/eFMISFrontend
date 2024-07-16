@@ -247,7 +247,7 @@ onMounted(() => {
                             </td>
 
                             <td>
-                                {{ props.item.obr_no || "-" }}
+                                {{ props.item.transaction.obr_no || "-" }}
                             </td>
 
                             <td>

@@ -51,6 +51,19 @@ import AccountingPrRegistryView from '@/views/accounting/PrRegistryView.vue'
 import RecordsDashboardView from '@/views/records/RecordsDashboardView.vue'
 import RecordsPrRegistryListView from '@/views/records/RegistryList.vue'
 
+// Import for the supply route
+import SupplyDashboardView from '@/views/supply/SupplyDashboardView.vue'
+import SupplyPrRegistryListView from '@/views/supply/RegistryList.vue'
+import SupplyPrRegistryView from '@/views/supply/PrRegistryView.vue'
+
+// Import for the processor route
+import ProcessorDashboardView from '@/views/processor/ProcessorDashboardView.vue'
+import ProcessorPrRegistryListView from '@/views/processor/RegistryList.vue'
+
+// Import for the cashier route
+import CashierDashboardView from '@/views/cashier/CashierDashboardView.vue'
+import CashierPrRegistryListView from '@/views/cashier/RegistryList.vue'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -277,6 +290,60 @@ const router = createRouter({
       component: RecordsPrRegistryListView,
       meta: { requiresAuth: true, roles: ['records'] }
     },
+
+    /**
+     * Routes for the supply
+     */
+    {
+      path: '/supply',
+      name: 'supply',
+      component: SupplyDashboardView,
+      meta: { requiresAuth: true, roles: ['supply'] }
+    },
+    {
+      path: '/supply/registry-list',
+      name: 'supply-registry-list',
+      component: SupplyPrRegistryListView,
+      meta: { requiresAuth: true, roles: ['supply'] }
+    },
+    {
+      path: '/supply/pr-registry/:transactionId',
+      name: 'supply-pr-registry',
+      component: SupplyPrRegistryView,
+      meta: { requiresAuth: true, roles: ['supply'] }
+    },
+
+    /**
+     * Routes for the processor
+     */
+    {
+      path: '/processor',
+      name: 'processor',
+      component: ProcessorDashboardView,
+      meta: { requiresAuth: true, roles: ['processor'] }
+    },
+    {
+      path: '/processor/registry-list',
+      name: 'processor-registry-list',
+      component: ProcessorPrRegistryListView,
+      meta: { requiresAuth: true, roles: ['processor'] }
+    },
+
+    /**
+     * Routes for the cashier
+     */
+    {
+      path: '/cashier',
+      name: 'cashier',
+      component: CashierDashboardView,
+      meta: { requiresAuth: true, roles: ['cashier'] }
+    },
+    {
+      path: '/cashier/registry-list',
+      name: 'cashier-registry-list',
+      component: CashierPrRegistryListView,
+      meta: { requiresAuth: true, roles: ['cashier'] }
+    },
   ]
 })
 
@@ -319,6 +386,12 @@ router.beforeEach((to, from, next) => {
           next({ name: 'accounting' });
         } else if (roles.includes('records')) {
           next({ name: 'records' });
+        } else if (roles.includes('supply')) {
+          next({ name: 'supply' });
+        } else if (roles.includes('processor')) {
+          next({ name: 'processor' });
+        } else if (roles.includes('cashier')) {
+          next({ name: 'cashier' });
         } else {
           next(); // Proceed to the requested route
         }
@@ -354,6 +427,12 @@ router.beforeEach((to, from, next) => {
         next({ name: 'accounting' });
       } else if (roles.includes('records')) {
         next({ name: 'records' });
+      } else if (roles.includes('supply')) {
+        next({ name: 'supply' });
+      } else if (roles.includes('processor')) {
+        next({ name: 'processor' });
+      } else if (roles.includes('cashier')) {
+        next({ name: 'cashier' });
       } else {
         next();
       }
