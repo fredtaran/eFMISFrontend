@@ -94,13 +94,13 @@ watch(() => props.isTransactionDetailModalOpen, async () => {
                 obr_timestamp.value = response.data.data.obr_timestamp ? dayjs(response.data.data.obr_timestamp).format('YYYY-MM-DD') : ""
                 accounts.value = response.data.data.accounts
                 amount_obligated.value = response.data.data.obr_amount
-                month_obligated.value = response.data.data.obr_month
+                month_obligated.value = getMonthName(response.data.data.obr_month)
                 year_obligated.value = response.data.data.obr_year
                 if (response.data.data.purchase_details[0].iar) {
                     iar.value = true
                 }
                 amount_disbursed.value = response.data.data.dv_amount
-                month_disbursed.value = response.data.data.dv_month
+                month_disbursed.value = getMonthName(response.data.data.dv_month)
                 year_disbursed.value = response.data.data.dv_year
                 dv_no.value = response.data.data.dv_no
                 unpaid_obligation.value = response.data.data.obr_unpaid
