@@ -48,7 +48,9 @@ const iar = ref(false)
 const amount_disbursed = ref()
 const month_disbursed = ref()
 const year_disbursed = ref()
+const dv_no = ref()
 const unpaid_obligation = ref()
+const ada_no = ref()
 const remarks = ref()
 
 // Methods
@@ -90,15 +92,19 @@ watch(() => props.isTransactionDetailModalOpen, async () => {
                 creditor.value = response.data.data.creditor
                 obr_no.value = response.data.data.obr_no
                 obr_timestamp.value = response.data.data.obr_timestamp ? dayjs(response.data.data.obr_timestamp).format('YYYY-MM-DD') : ""
-                // accounts = ref([])
+                accounts.value = response.data.data.accounts
                 amount_obligated.value = response.data.data.obr_amount
                 month_obligated.value = response.data.data.obr_month
                 year_obligated.value = response.data.data.obr_year
-                iar.value = response.data.data.purchase_details[0].iar
+                if (response.data.data.purchase_details[0].iar) {
+                    iar.value = true
+                }
                 amount_disbursed.value = response.data.data.dv_amount
                 month_disbursed.value = response.data.data.dv_month
                 year_disbursed.value = response.data.data.dv_year
+                dv_no.value = response.data.data.dv_no
                 unpaid_obligation.value = response.data.data.obr_unpaid
+                ada_no.value = response.data.data.ada_no
                 remarks.value = response.data.data.remarks
             })
         } catch (err) {
@@ -262,12 +268,12 @@ watch(() => props.isTransactionDetailModalOpen, async () => {
                     <div class="grid grid-cols-3 gap-3 mb-2" v-for="uacs in accounts" :key="uacs.id">
                         <div class="relative">
                             <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40"
-                                autocomplete="off" :id="`${uacs.uacs.id}`" :value="`${uacs.uacs.uacs_title}`" readonly>
+                                autocomplete="off" :id="`${uacs.uacs.id}`" :value="`${uacs.uacs.title}`" readonly>
                         </div>
 
                         <div class="relative">
                             <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40"
-                                autocomplete="off" :id="`${uacs.uacs.id}`" :value="`${uacs.uacs.uacs_code}`" readonly>
+                                autocomplete="off" :id="`${uacs.uacs.id}`" :value="`${uacs.uacs.code}`" readonly>
                         </div>
 
                         <div class="relative">
@@ -356,6 +362,15 @@ watch(() => props.isTransactionDetailModalOpen, async () => {
                         </div>
                     </div>
                 </div>
+
+                <div>
+                    <label for="dv_no" class="block mt-2 mb-1 text-md font-bold text-gray-600">Disbursement
+                        Voucher Number</label>
+                    <div class="relative">
+                        <input type="text" name="dv_no" id="dv_no"
+                            class="block text-sm p-2 w-full rounded-md border border-gray-40" v-model="dv_no" readonly>
+                    </div>
+                </div>
                 <!-- End disbursement amount -->
 
                 <!-- Unpaid Obligation -->
@@ -372,8 +387,19 @@ watch(() => props.isTransactionDetailModalOpen, async () => {
                 </div>
                 <!-- End unpaid obligation -->
 
+                <!-- ADA -->
+                <div>
+                    <label for="ada_no" class="block mt-2 mb-1 text-md font-bold text-gray-600">ADA No./Check
+                        No.</label>
+                    <div class="relative">
+                        <input type="text" name="ada_no" id="ada_no"
+                            class="block text-sm p-2 w-full rounded-md border border-gray-40" v-model="ada_no">
+                    </div>
+                </div>
+                <!-- End ADA -->
+
                 <!-- Remarks -->
-                <div class="mt-2">
+                <div class="mt-2 mb-2">
                     <div>
                         <label for="remarks" class="block mb-1 text-md font-bold text-gray-600">Remarks</label>
                         <div class="relative">

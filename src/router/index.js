@@ -63,6 +63,7 @@ import ProcessorPrRegistryListView from '@/views/processor/RegistryList.vue'
 // Import for the cashier route
 import CashierDashboardView from '@/views/cashier/CashierDashboardView.vue'
 import CashierPrRegistryListView from '@/views/cashier/RegistryList.vue'
+import CashierPrRegistryView from '@/views/cashier/PrRegistryView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -342,6 +343,12 @@ const router = createRouter({
       path: '/cashier/registry-list',
       name: 'cashier-registry-list',
       component: CashierPrRegistryListView,
+      meta: { requiresAuth: true, roles: ['cashier'] }
+    },
+    {
+      path: '/cashier/pr-registry/:transactionId',
+      name: 'cashier-pr-registry',
+      component: CashierPrRegistryView,
       meta: { requiresAuth: true, roles: ['cashier'] }
     },
   ]

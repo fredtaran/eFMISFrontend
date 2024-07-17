@@ -21,6 +21,7 @@ const roleId = ref(0)
 const headers = ref([
     {
         align: 'center',
+        key: 'name',
         title: 'Role Name'
     },
     {

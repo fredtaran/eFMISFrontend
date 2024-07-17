@@ -287,6 +287,12 @@ onMounted(() => {
                                 </button>
 
                                 <button type="button"
+                                    class="p-2 mx-0.5 bg-[#66BB6A] rounded-full border-none text-white hover:border hover:shadow-lg hover:bg-[#1B5E20] hover:shadow-[#1B5E20] transition duration-150 ease-in-out"
+                                    title="Update" @click.prevent="$router.push({ name: 'cashier-pr-registry', params: { transactionId: props.item.id } })">
+                                    <v-icon dark>mdi-pencil</v-icon>
+                                </button>
+
+                                <button type="button"
                                     class="p-2 mx-0.5 bg-[#FFA726] rounded-full border-none text-white hover:border hover:shadow-lg hover:bg-[#E65100] hover:shadow-[#E65100] transition duration-150 ease-in-out"
                                     title="Add Status" @click.prevent="openAddStatusModal(props.item.transaction_id)">
                                     <v-icon>mdi-progress-clock</v-icon>
@@ -300,7 +306,7 @@ onMounted(() => {
                                     <v-icon>mdi-share-outline</v-icon>
                                 </button>
                             </td>
-
+                            
                             <td class="flex justify-center items-center"
                                 v-else-if="store.user?.user.id == props.item.transaction.from && !props.item.transaction.received">
                                 <button type="button"
