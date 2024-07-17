@@ -65,6 +65,9 @@ import CashierDashboardView from '@/views/cashier/CashierDashboardView.vue'
 import CashierPrRegistryListView from '@/views/cashier/RegistryList.vue'
 import CashierPrRegistryView from '@/views/cashier/PrRegistryView.vue'
 
+// Import for the 404 route
+import PageNotFoundView from '@/views/PageNotFoundView.vue'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -351,6 +354,13 @@ const router = createRouter({
       component: CashierPrRegistryView,
       meta: { requiresAuth: true, roles: ['cashier'] }
     },
+
+    // 404
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not_found',
+      component: PageNotFoundView
+    }
   ]
 })
 
