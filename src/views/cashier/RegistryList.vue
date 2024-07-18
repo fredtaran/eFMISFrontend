@@ -32,27 +32,27 @@ const transactionId = ref(0)
 const headers = ref([
     {
         align: 'center',
-        key: '',
+        key: 'reference_no',
         title: 'Reference No.'
     },
     {
         align: 'center',
-        key: '',
+        key: 'purchase_details.pr',
         title: 'PR No.'
     },
     {
         align: 'center',
-        key: '',
+        key: 'obr_no',
         title: 'OBR No.'
     },
     {
         align: 'center',
-        key: '',
+        key: 'dv_no',
         title: 'DV No.'
     },
     {
         align: 'center',
-        key: '',
+        key: 'activity_title',
         title: 'Particular/Acitivity Title'
     },
     {
