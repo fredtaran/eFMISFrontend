@@ -75,7 +75,7 @@ watch(() => props.isLogsModalOpen, async () => {
             </button>
 
             <div class="mb-4 break-normal w-5/6">
-                <h2 class="text-2xl">Log: {{ logs ? logs[0].transaction.activity_title : "-" }}</h2>
+                <h2 class="text-2xl">Logs: {{ logs ? logs[0]?.transaction.activity_title : "-" }}</h2>
             </div>
 
             <hr class="border border-slate-900 my-5">

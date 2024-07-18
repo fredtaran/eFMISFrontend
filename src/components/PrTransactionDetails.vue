@@ -83,12 +83,12 @@ watch(() => props.isTransactionDetailModalOpen, async () => {
             }).then((response) => {
                 act_title.value = response.data.data.activity_title
                 is_pr.value = response.data.data.is_pr
-                pr_no.value = response.data.data.purchase_details[0].pr_no
-                pr_timestamp.value = response.data.data.purchase_details[0].pr_timestamp ? dayjs(response.data.data.purchase_details[0].pr_timestamp).format('YYYY-MM-DD') : ""
-                bo_no.value = response.data.data.purchase_details[0].budget_no
-                bo_timestamp.value = response.data.data.purchase_details[0].bno_timestamp ? dayjs(response.data.data.purchase_details[0].bno_timestamp).format('YYYY-MM-DD') : ""
-                po_no.value = response.data.data.purchase_details[0].po_no
-                po_timestamp.value = response.data.data.purchase_details[0].po_timestamp ? dayjs(response.data.data.purchase_details[0].po_timestamp).format('YYYY-MM-DD') : ""
+                pr_no.value = response.data.data.purchase_details[0]?.pr_no
+                pr_timestamp.value = response.data.data.purchase_details[0]?.pr_timestamp ? dayjs(response.data.data.purchase_details[0].pr_timestamp).format('YYYY-MM-DD') : ""
+                bo_no.value = response.data.data.purchase_details[0]?.budget_no
+                bo_timestamp.value = response.data.data.purchase_details[0]?.bno_timestamp ? dayjs(response.data.data.purchase_details[0].bno_timestamp).format('YYYY-MM-DD') : ""
+                po_no.value = response.data.data.purchase_details[0]?.po_no
+                po_timestamp.value = response.data.data.purchase_details[0]?.po_timestamp ? dayjs(response.data.data.purchase_details[0].po_timestamp).format('YYYY-MM-DD') : ""
                 creditor.value = response.data.data.creditor
                 obr_no.value = response.data.data.obr_no
                 obr_timestamp.value = response.data.data.obr_timestamp ? dayjs(response.data.data.obr_timestamp).format('YYYY-MM-DD') : ""
@@ -96,7 +96,7 @@ watch(() => props.isTransactionDetailModalOpen, async () => {
                 amount_obligated.value = response.data.data.obr_amount
                 month_obligated.value = getMonthName(response.data.data.obr_month)
                 year_obligated.value = response.data.data.obr_year
-                if (response.data.data.purchase_details[0].iar) {
+                if (response.data.data.purchase_details[0]?.iar) {
                     iar.value = true
                 }
                 amount_disbursed.value = response.data.data.dv_amount
@@ -140,7 +140,7 @@ watch(() => props.isTransactionDetailModalOpen, async () => {
             <!-- Data -->
             <div class="w-[50vw] h-[80vh] mx-auto overflow-y-auto">
                 <!-- PR Details -->
-                <div v-if="true">
+                <div v-if="is_pr">
                     <!-- PR No -->
                     <div class="mt-2 grid grid-cols-2 gap-3">
                         <div>

@@ -36,6 +36,7 @@ import BudgetDashboardView from '@/views/budget/BudgetDashboardView.vue'
 import BudgetRegistryListView from '@/views/budget/RegistryList.vue'
 import BudgetAllocationView from '@/views/budget/AllocationView.vue'
 import BudgetPrRegistryView from '@/views/budget/PrRegistryView.vue'
+import BudgetTransactionRegistryView from '@/views/budget/TransactionRegistryView.vue'
 
 // Import for the procurement routes
 import ProcurementDashboardView from '@/views/procurement/ProcurementDashboardView.vue'
@@ -46,6 +47,7 @@ import ProcurementPrRegistryView from '@/views/procurement/PrRegistryView.vue'
 import AccountingDashboardView from '@/views/accounting/AccountingDashboardView.vue'
 import AccountingPrRegistryListView from '@/views/accounting/RegistryList.vue'
 import AccountingPrRegistryView from '@/views/accounting/PrRegistryView.vue'
+import AccountingTransactionRegistryView from '@/views/accounting/TransactionRegistryView.vue'
 
 // Import for the records route
 import RecordsDashboardView from '@/views/records/RecordsDashboardView.vue'
@@ -64,6 +66,7 @@ import ProcessorPrRegistryListView from '@/views/processor/RegistryList.vue'
 import CashierDashboardView from '@/views/cashier/CashierDashboardView.vue'
 import CashierPrRegistryListView from '@/views/cashier/RegistryList.vue'
 import CashierPrRegistryView from '@/views/cashier/PrRegistryView.vue'
+import CashierTransactionRegistryView from '@/views/cashier/TransactionRegistryView.vue'
 
 // Import for the 404 route
 import PageNotFoundView from '@/views/PageNotFoundView.vue'
@@ -152,6 +155,12 @@ const router = createRouter({
       path: '/budget/pr-registry/:transactionId',
       name: 'budget-pr-registry',
       component: BudgetPrRegistryView,
+      meta: { requiresAuth: true, roles: ['budget'] }
+    },
+    {
+      path: '/budget/transaction-registry/:transactionId',
+      name: 'budget-transaction-registry',
+      component: BudgetTransactionRegistryView,
       meta: { requiresAuth: true, roles: ['budget'] }
     },
 
@@ -278,6 +287,12 @@ const router = createRouter({
       component: AccountingPrRegistryView,
       meta: { requiresAuth: true, roles: ['accounting'] }
     },
+    {
+      path: '/accounting/transaction-registry/:transactionId',
+      name: 'accounting-transaction-registry',
+      component: AccountingTransactionRegistryView,
+      meta: { requiresAuth: true, roles: ['accounting'] }
+    },
 
     /**
      * Routes for the records
@@ -352,6 +367,12 @@ const router = createRouter({
       path: '/cashier/pr-registry/:transactionId',
       name: 'cashier-pr-registry',
       component: CashierPrRegistryView,
+      meta: { requiresAuth: true, roles: ['cashier'] }
+    },
+    {
+      path: '/cashier/transaction-registry/:transactionId',
+      name: 'cashier-transaction-registry',
+      component: CashierTransactionRegistryView,
       meta: { requiresAuth: true, roles: ['cashier'] }
     },
 

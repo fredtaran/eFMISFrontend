@@ -3,6 +3,7 @@ import EnduserNavAndSidebar from '@/components/enduser/NavAndSidebar.vue'
 import NewPurchaseRequest from '@/components/NewPurchaseRequest.vue'
 import ForwardDocument from '@/components/ForwardModal.vue'
 import PrTransactionDetails from '@/components/PrTransactionDetails.vue'
+import NewTransaction from '@/components/NewTransaction.vue'
 import Swal from 'sweetalert2'
 import Logs from '@/components/Logs.vue'
 import Loader from '@/components/Loader.vue'
@@ -21,6 +22,7 @@ const isFetchingData = ref(false)
 const isLogModalOpen = ref(false)
 const isTransactionDetailModalOpen = ref(false)
 const isAddPrModalOpen = ref(false)
+const isAddTransactionModalOpen = ref(false)
 const isForwardModalOpen = ref(false)
 const transactionId = ref(0)
 
@@ -58,7 +60,7 @@ const headers = ref([
 ])
 
 // Method
-const getPurchaseRequest = async () => {
+const getTransactions = async () => {
     isFetchingData.value = true
     try {
         await apiClient.get('/sanctum/csrf-cookie')
@@ -87,7 +89,7 @@ const openAddPrModal = () => {
 
 const closeAddPrModal = () => {
     isAddPrModalOpen.value = false
-    getPurchaseRequest()
+    getTransactions()
 }
 
 const openLogModal = (id) => {
@@ -108,7 +110,7 @@ const openForwardModal = (id) => {
 const closeForwardModal = () => {
     isForwardModalOpen.value = false
     transactionId.value = 0
-    getPurchaseRequest()
+    getTransactions()
 }
 
 const openTransactionDetailModal = (id) => {
@@ -119,6 +121,15 @@ const openTransactionDetailModal = (id) => {
 const closeTransactionDetailModal = () => {
     isTransactionDetailModalOpen.value = false
     transactionId.value = 0
+}
+
+const openAddNewTransactionModal = () => {
+    isAddTransactionModalOpen.value = true
+}
+
+const closeAddNewTransactionModal = () => {
+    isAddTransactionModalOpen.value = false
+    getTransactions()
 }
 
 const receiveTransaction = async (id) => {
@@ -135,7 +146,7 @@ const receiveTransaction = async (id) => {
                 title: "Transaction successfully received",
                 icon: "success"
             }).then(() => {
-                getPurchaseRequest()
+                getTransactions()
             })
         })
     } catch (err) {
@@ -163,7 +174,7 @@ const retractTransaction = async (id) => {
                 title: "Transaction successfully retracted",
                 icon: "success"
             }).then(() => {
-                getPurchaseRequest()
+                getTransactions()
             })
         })
     } catch (err) {
@@ -179,13 +190,14 @@ const retractTransaction = async (id) => {
 
 // onMounted
 onMounted(() => {
-    getPurchaseRequest()
+    getTransactions()
 })
 
 </script>
 
 <template>
     <NewPurchaseRequest :is-add-pr-modal-open="isAddPrModalOpen" @close="closeAddPrModal"></NewPurchaseRequest>
+    <NewTransaction :is-add-transaction-modal-open="isAddTransactionModalOpen" @close="closeAddNewTransactionModal"></NewTransaction>
     <Logs :is-logs-modal-open="isLogModalOpen" :transaction-id="transactionId" @close="closeLogModal"></Logs>
     <ForwardDocument :is-forward-modal-open="isForwardModalOpen" :transaction-id="transactionId"
         @close="closeForwardModal"></ForwardDocument>
@@ -205,7 +217,7 @@ onMounted(() => {
             <v-icon>mdi-receipt-text-plus</v-icon> New purchase request
         </button>
 
-        <button @click.prevent=""
+        <button @click.prevent="openAddNewTransactionModal"
             class="mb-2 mx-1 border py-2 px-5 rounded-lg font-bold shadow-md hover:bg-gray-300 hover:shadow-gray-500 bg-slate-50"
             style="color: #1e40af !important;">
             <v-icon>mdi-dots-horizontal</v-icon> New others
@@ -239,23 +251,23 @@ onMounted(() => {
                     <template v-slot:item="props">
                         <tr class="text-center border-b-2 pt-4">
                             <td>
-                                {{ props.item.transaction.reference_no }}
+                                {{ props.item.reference_no }}
                             </td>
 
                             <td>
-                                {{ props.item.pr_no || "-" }}
+                                {{ props.item.purchase_details[0]?.pr_no || "-" }}
                             </td>
 
                             <td>
-                                {{ props.item.transaction.obr_no || "-" }}
+                                {{ props.item.obr_no || "-" }}
                             </td>
 
                             <td>
-                                {{ props.item.transaction.dv_no || "-" }}
+                                {{ props.item.dv_no || "-" }}
                             </td>
 
                             <td>
-                                {{ props.item.transaction.activity_title }}
+                                {{ props.item.activity_title }}
                             </td>
 
                             <td class="flex justify-center items-center">
@@ -279,23 +291,23 @@ onMounted(() => {
 
                                 <button type="button"
                                     class="p-2 mx-0.5 bg-[#26A69A] rounded-full border-none text-white hover:bg-[#004D40] hover:border hover:shadow-lg hover:shadow-[#004D40] transition duration-150 ease-in-out"
-                                    title="Receive" @click.prevent="receiveTransaction(props.item.transaction_id)"
-                                    v-if="props.item.transaction.to == store.user?.user.id && !props.item.transaction.received">
+                                    title="Receive" @click.prevent="receiveTransaction(props.item.id)"
+                                    v-if="props.item.to == store.user?.user.id && !props.item.received">
                                     <v-icon>mdi-download-outline</v-icon>
                                 </button>
 
                                 <button type="button"
                                     class="p-2 mx-0.5 bg-[#26A69A] rounded-full border-none text-white hover:bg-[#004D40] hover:border hover:shadow-lg hover:shadow-[#004D40] transition duration-150 ease-in-out"
-                                    title="Forward" @click.prevent="openForwardModal(props.item.transaction_id)"
-                                    v-else-if="props.item.transaction.to == store.user?.user.id && props.item.transaction.received">
+                                    title="Forward" @click.prevent="openForwardModal(props.item.id)"
+                                    v-else-if="props.item.to == store.user?.user.id && props.item.received">
                                     <v-icon>mdi-share-outline</v-icon>
                                 </button>
 
                                 <button type="button"
                                     class="p-2 mx-0.5 bg-[#EF5350] rounded-full border-none text-white hover:bg-[#B71C1C] hover:border hover:shadow-lg hover:shadow-[#B71C1C] transition duration-150 ease-in-out"
                                     :class="{ 'opacity-50 cursor-not-allowed': props.item.ada_no }" title="Retract"
-                                    @click.prevent="retractTransaction(props.item.transaction_id)"
-                                    v-else-if="store.user?.user.id == props.item.transaction.from && !props.item.transaction.received">
+                                    @click.prevent="retractTransaction(props.item.id)"
+                                    v-else-if="store.user?.user.id == props.item.from && !props.item.received">
                                     <v-icon>mdi-share-off</v-icon>
                                 </button>
                             </td>

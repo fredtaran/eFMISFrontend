@@ -49,7 +49,7 @@ const get_details = async () => {
             d_q2.value = response.data.data.d_q2
             d_q3.value = response.data.data.d_q3
             d_q4.value = response.data.data.d_q4
-            program_name.value = response.data.data.program_name.allocation_program || "Department of Health - Center for Health Northern Mindanao"
+            program_name.value = response.data.data.program_name.program || "Department of Health - Center for Health Development Northern Mindanao"
             isLoading.value = true
         })
     } catch (err) {

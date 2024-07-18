@@ -71,7 +71,7 @@ const savePrDetail = async () => {
                 }
             }).then(() => {
                 Swal.fire({
-                    title: "New transaction has been added successfully",
+                    title: "New purchase request transaction has been added successfully",
                     icon: "success"
                 }).then(() => {
                     emit('close')
@@ -125,7 +125,7 @@ watch(() => props.isAddPrModalOpen, () => {
                     <label for="reference_no" class="block mb-1 text-md font-bold text-gray-600">Reference
                         Number</label>
                     <div class="relative">
-                        <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                        <input type="text" id="reference_no" name="reference_no" class="block text-sm p-2 w-full rounded-md border border-gray-40"
                             v-model="formData.reference_no" autocomplete="off" readonly>
                     </div>
                     <span class="text-sm text-red-700 font-italic mb-5"
@@ -135,10 +135,9 @@ watch(() => props.isAddPrModalOpen, () => {
 
                 <!-- Particulars -->
                 <div class="mt-2">
-                    <label for="activity_title" class="block mb-1 text-md text-gray-600">Particulars/Activity
-                        Title</label>
+                    <label for="activity_title" class="block mb-1 text-md text-gray-600">Purchase Request Title</label>
                     <div class="relative">
-                        <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                        <input type="text" id="activity_title" name="activity_title" class="block text-sm p-2 w-full rounded-md border border-gray-40"
                             v-model="formData.activity_title" autocomplete="off">
                     </div>
                     <span class="text-sm text-red-700 font-italic mb-5"
@@ -150,7 +149,7 @@ watch(() => props.isAddPrModalOpen, () => {
                 <div class="mt-2">
                     <label for="amount" class="block mb-1 text-md font-bold text-gray-600">Amount</label>
                     <div class="relative">
-                        <input type="number" min="0" step="0.01"
+                        <input type="number" min="0" step="0.01" id="amount" name="amount"
                             class="block text-sm p-2 w-full rounded-md border border-gray-40" v-model="formData.amount"
                             autocomplete="off">
                     </div>
