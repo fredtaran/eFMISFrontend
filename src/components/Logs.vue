@@ -70,7 +70,7 @@ watch(() => props.isLogsModalOpen, async () => {
 
         <div class="bg-white p-5 w-[80vw] h-[80vh] rounded-[5px] overflow-y-auto relative">
             <button type="button"
-                class="absolute right-0 mr-4 top-3 bg-orange-500 hover:bg-orange-700 text-white font-bold py-2 mt-2 px-4 rounded"
+                class="absolute right-0 mr-4 top-3 text-white font-bold py-2 mt-2 px-4 rounded bg-[#E53935] hover:bg-[#B71C1C] hover:shadow-lg hover:shadow-[#B71C1C] transition duration-150 ease-in-out"
                 @click="closeLogModal">Close
             </button>
 
@@ -102,9 +102,9 @@ watch(() => props.isLogsModalOpen, async () => {
 
                 <!-- Data -->
                 <div class="relative overflow-x-auto" v-else>
-                    <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+                    <table class="w-full text-sm text-left uppercase rtl:text-right text-gray-500 dark:text-gray-400">
                         <thead
-                            class="text-center text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                            class="text-center text-md text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                             <tr>
                                 <th scope="col" class="px-6 py-3">
                                     From

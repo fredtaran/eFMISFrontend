@@ -48,7 +48,7 @@ const logout = async () => {
 </script>
 
 <template>
-    <nav class="fixed top-0 z-50 w-full bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+    <nav class="fixed top-0 z-50 w-full bg-gradient-to-r from-[#388E3C] border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">
         <div class="px-3 py-3 lg:px-5 lg:pl-3">
             <div class="flex items-center justify-between">
                 <div class="flex items-center justify-start rtl:justify-end">
@@ -68,9 +68,9 @@ const logout = async () => {
 
                     <!-- Brand logo -->
                     <RouterLink to="" class="flex ms-2 md:me-24">
-                        <img src="@/assets/images/logo.png" class="h-8 me-3" alt="DOH CHD-NM Logo" />
+                        <img src="@/assets/images/logo.png" class="h-12 me-3" alt="DOH CHD-NM Logo" />
                         <span
-                            class="self-center text-xl font-semibold sm:text-2xl whitespace-nowrap dark:text-white">eFMIS</span>
+                            class="text-slate-900 self-center text-xl font-semibold sm:text-2xl whitespace-nowrap dark:text-white">eFinance Management Information System</span>
                     </RouterLink>
                     <!-- End brand logo -->
                 </div>
@@ -138,7 +138,7 @@ const logout = async () => {
 
     <!-- Content -->
     <div class="p-4 sm:ml-64">
-        <div class="p-4 rounded-lg mt-20 bg-[#D3D3D3]/50">
+        <div class="p-4 rounded-lg mt-20 bg-[#EEEEEE]/50">
             <slot />
         </div>
     </div>

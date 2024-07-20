@@ -75,11 +75,11 @@ watch(() => props.program, () => {
 <template>
     <div class="content" v-if="isLoading">
         <div class="flex justify-center items-center text-center">
-            <h2 class="block text-3xl font-extrabold text-gray-700">{{ program_name }}</h2>
+            <h2 class="block text-3xl font-extrabold text-slate-900">{{ program_name }}</h2>
         </div>
 
         <div class="flex justify-center items-center">
-            <div class="w-3/4 border-2 border-red-700 rounded-lg mt-10 grid grid-cols-2 gap-2">
+            <div class="w-3/4 border-2 border-slate-900 rounded-lg mt-10 grid grid-cols-2 gap-2">
                 <div class="p-2">
                     <!-- Annual Allocation -->
                     <div>

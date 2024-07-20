@@ -135,7 +135,7 @@ watch(() => props.isAddPrModalOpen, () => {
 
                 <!-- Particulars -->
                 <div class="mt-2">
-                    <label for="activity_title" class="block mb-1 text-md text-gray-600">Purchase Request Title</label>
+                    <label for="activity_title" class="block mb-1 text-md font-bold text-gray-600">Purchase Request Title</label>
                     <div class="relative">
                         <input type="text" id="activity_title" name="activity_title" class="block text-sm p-2 w-full rounded-md border border-gray-40"
                             v-model="formData.activity_title" autocomplete="off">

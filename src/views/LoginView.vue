@@ -56,16 +56,16 @@ const login = async () => {
 </script>
 
 <template>
-    <div class="flex items-center justify-center h-screen">
+    <div class="flex items-center justify-center h-screen bg-[url('../assets/images/bg.png')] bg-cover">
         <div
-            class="flex flex-col items-center shadow-lg p-5 w-[500px] justify-center rounded-lg divide-y-2 divide-gray-500 bg-white">
-            <div class="flex flex-col items-center">
+            class="flex flex-col items-center shadow-lg p-5 w-[30rem] justify-center rounded-lg divide-y-2 divide-gray-500 bg-white">
+            <!-- <div class="flex flex-col items-center">
                 <img src="@/assets/images/logo.png" alt="DOH CHD-NM Logo" class="h-[150px] w-[150px] mb-3 sm:mb-0">
                 <h1 class="text-xl font-bold hidden sm:block">Department of Health CHD-NM</h1>
-            </div>
+            </div> -->
 
-            <div class="w-full py-2">
-                <h1 class="text-center text-2xl font-bold">eFinance Management Information System</h1>
+            <div class="w-full py-2 mb-8">
+                <h1 class="text-center text-3xl font-extrabold">eFinance Management Information System</h1>
             </div>
 
             <div class="w-full">
@@ -87,7 +87,7 @@ const login = async () => {
                                         clip-rule="evenodd" />
                                 </svg>
                             </div>
-                            <input type="text" id="username" v-model="formData.username"
+                            <input type="text" id="username" name="username" v-model="formData.username"
                                 class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-12 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                                 placeholder="Username" autocomplete="off">
                         </div>
@@ -106,7 +106,7 @@ const login = async () => {
                                 </svg>
 
                             </div>
-                            <input type="password" id="password" v-model="formData.password"
+                            <input type="password" id="password" name="password" v-model="formData.password"
                                 class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-12 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                                 placeholder="Password">
                         </div>
@@ -131,8 +131,8 @@ const login = async () => {
                                 </svg>
                                 <span class="sr-only">Loading...</span>
                             </div>
-                            <span class="inline-flex" v-if="!isLoading">
-                                <svg class="w-6 h-6text-white mr-1" aria-hidden="true"
+                            <span class="inline-flex text-md" v-if="!isLoading">
+                                <svg class="w-6 h-6 text-white mr-1" aria-hidden="true"
                                     xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                     <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
                                         stroke-width="2"

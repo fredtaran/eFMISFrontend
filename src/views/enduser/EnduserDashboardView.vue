@@ -109,7 +109,7 @@ onMounted(() => {
         <main>
             <div class="grid grid-cols-3 gap-3">
                 <div class="relative">
-                    <label for="lineItem" class="block mb-1 text-md font-bold text-slate-600">Line Item</label>
+                    <label for="lineItem" class="block mb-1 text-md font-bold text-slate-900">Line Item</label>
                     <select name="lineItem" id="lineItem"
                         class="block text-sm p-2 w-full rounded-md border border-gray-40 bg-white" v-model="lineItem"
                         @change="getFundSources">
@@ -121,7 +121,7 @@ onMounted(() => {
                 </div>
 
                 <div class="relative">
-                    <label for="fundSource" class="block mb-1 text-md font-bold text-slate-600">Fund Source</label>
+                    <label for="fundSource" class="block mb-1 text-md font-bold text-slate-900">Fund Source</label>
                     <div class="relative">
                         <select name="fundSource" id="fundSource"
                             class="block text-sm p-2 w-full rounded-md border border-gray-40 bg-white"
@@ -134,7 +134,7 @@ onMounted(() => {
                 </div>
 
                 <div class="relative">
-                    <label for="program" class="block mb-1 text-md font-bold text-slate-600">Program</label>
+                    <label for="program" class="block mb-1 text-md font-bold text-slate-900">Program</label>
                     <select name="program" id="program"
                         class="block text-sm p-2 w-full rounded-md border border-gray-40 bg-white" v-model="program">
                         <option value="0">--- Please select a program ---</option>
