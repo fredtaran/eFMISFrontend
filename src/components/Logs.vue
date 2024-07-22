@@ -68,7 +68,7 @@ watch(() => props.isLogsModalOpen, async () => {
     <div class="fixed top-0 left-0 w-[100vw] h-[100vh] bg-[rgba(0,0,0,0.5)] flex justify-center items-center z-[100] transition duration-150 ease-in-out"
         v-if="isLogsModalOpen">
 
-        <div class="bg-white p-5 w-[80vw] h-[80vh] rounded-[5px] overflow-y-auto relative">
+        <div class="bg-white p-5 w-[80vw] h-[80vh] rounded-[5px] overflow-y-auto relative animate-fade-in-up">
             <button type="button"
                 class="absolute right-0 mr-4 top-3 bg-orange-500 hover:bg-orange-700 text-white font-bold py-2 mt-2 px-4 rounded"
                 @click="closeLogModal">Close

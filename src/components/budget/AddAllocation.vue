@@ -200,7 +200,7 @@ onMounted(() => {
     <div class="fixed top-0 left-0 w-[100vw] h-[100vh] bg-[rgba(0,0,0,0.5)] flex justify-center items-center z-[100]"
         v-if="isAddAllocationModalOpen">
 
-        <div class="bg-white p-5 rounded-[5px] w-[80vw] h-[80vh] overflow-y-auto relative">
+        <div class="bg-white p-5 rounded-[5px] overflow-y-auto relative animate-fade-in-up">
             <div class="mb-4 border-b-4 pb-2">
                 <h2 class="text-2xl">Add Allocation</h2>
             </div>

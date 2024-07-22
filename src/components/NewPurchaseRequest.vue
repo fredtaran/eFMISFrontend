@@ -114,7 +114,7 @@ watch(() => props.isAddPrModalOpen, () => {
 <template>
     <div class="fixed top-0 left-0 w-[100vw] h-[100vh] bg-[rgba(0,0,0,0.5)] flex justify-center items-center z-[100]"
         v-if="isAddPrModalOpen">
-        <div class="bg-white p-5 rounded-[5px]">
+        <div class="bg-white p-5 rounded-[5px] animate-fade-in-up">
             <div class="mb-4">
                 <h2 class="text-2xl">New Purchase Request Details</h2>
             </div>

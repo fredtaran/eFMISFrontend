@@ -37,6 +37,7 @@ import BudgetRegistryListView from '@/views/budget/RegistryList.vue'
 import BudgetAllocationView from '@/views/budget/AllocationView.vue'
 import BudgetPrRegistryView from '@/views/budget/PrRegistryView.vue'
 import BudgetTransactionRegistryView from '@/views/budget/TransactionRegistryView.vue'
+import BudgetReportsView from '@/views/budget/ReportView.vue'
 
 // Import for the procurement routes
 import ProcurementDashboardView from '@/views/procurement/ProcurementDashboardView.vue'
@@ -161,6 +162,12 @@ const router = createRouter({
       path: '/budget/transaction-registry/:transactionId',
       name: 'budget-transaction-registry',
       component: BudgetTransactionRegistryView,
+      meta: { requiresAuth: true, roles: ['budget'] }
+    },
+    {
+      path: '/budget/reports',
+      name: 'budget-reports',
+      component: BudgetReportsView,
       meta: { requiresAuth: true, roles: ['budget'] }
     },
 

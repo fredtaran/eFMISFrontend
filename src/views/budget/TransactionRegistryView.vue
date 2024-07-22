@@ -286,7 +286,6 @@ const saveUpdate = async () => {
                     'Authorization': 'Bearer ' + store.user.token
                 }
             }).then((response) => {
-                console.log(response.data.data)
                 Swal.fire({
                     title: "Transaction successfully updated.",
                     icon: "success"
