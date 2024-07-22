@@ -214,13 +214,13 @@ onMounted(() => {
         <button @click.prevent="openAddPrModal"
             class="mb-2 mx-1 border py-2 px-5 rounded-lg font-bold shadow-md hover:bg-gray-300 hover:shadow-gray-500 bg-slate-50"
             style="color: #1e40af !important;">
-            <v-icon>mdi-receipt-text-plus</v-icon> New purchase request
+            <v-icon>mdi-file-document-plus-outline</v-icon> New purchase request
         </button>
 
         <button @click.prevent="openAddNewTransactionModal"
             class="mb-2 mx-1 border py-2 px-5 rounded-lg font-bold shadow-md hover:bg-gray-300 hover:shadow-gray-500 bg-slate-50"
             style="color: #1e40af !important;">
-            <v-icon>mdi-dots-horizontal</v-icon> New others
+            <v-icon>mdi-playlist-plus</v-icon> New others
         </button>
 
         <main>
