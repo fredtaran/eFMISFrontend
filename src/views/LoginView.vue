@@ -58,7 +58,7 @@ const login = async () => {
 <template>
     <div class="flex items-center justify-center h-screen bg-[url('../assets/images/bg.png')] bg-cover">
         <div
-            class="flex flex-col items-center shadow-lg p-5 w-[30rem] justify-center rounded-lg divide-y-2 divide-gray-500 bg-white">
+            class="flex flex-col items-center shadow-lg border border-slate-900 p-5 w-[30rem] justify-center rounded-lg divide-y-2 divide-gray-500 bg-white">
             <!-- <div class="flex flex-col items-center">
                 <img src="@/assets/images/logo.png" alt="DOH CHD-NM Logo" class="h-[150px] w-[150px] mb-3 sm:mb-0">
                 <h1 class="text-xl font-bold hidden sm:block">Department of Health CHD-NM</h1>
@@ -116,7 +116,7 @@ const login = async () => {
 
                     <div class="mt-5">
                         <button type="submit"
-                            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-bold rounded-lg text-sm w-full px-5 py-2.5 text-center inline-flex items-center justify-center disabled:cursor-not-allowed disabled:opacity-50"
+                            class="text-white bg-blue-700 hover:bg-blue-800 hover:shadow-lg hover:shadow-blue-800 transition duration-150 ease-in-out focus:ring-4 focus:outline-none focus:ring-blue-300 font-bold rounded-lg text-sm w-full px-5 py-2.5 text-center inline-flex items-center justify-center disabled:cursor-not-allowed disabled:opacity-50"
                             :disabled="isLoading">
                             <div role="status" v-if="isLoading">
                                 <svg aria-hidden="true"
