@@ -1,11 +1,23 @@
 <script setup>
 import BudgetNavAndSidebar from '@/components/budget/NavAndSidebar.vue'
+import ReportTemplatePerAccountTitle from '@/components/reports/ReportTemplatePerAccountTitle.vue'
 import Loader from '@/components/Loader.vue'
-import Swal from 'sweetalert2';
-import { computed, reactive, ref } from 'vue'
+import apiClient from '@/services/apiClient'
+import Swal from 'sweetalert2'
+import { useUserStore } from '@/store'
+import { computed, onMounted, reactive, ref } from 'vue'
+
+// Initialize store
+const store = useUserStore()
 
 // Initialize variables
 const isLoading = ref(false)
+const isReportTemplatePerAccountTitleOpen = ref(false)
+const lineItems = ref('')
+const fundSources = ref('')
+const programs = ref('')
+const asyncLoader = ref(false)
+const reportData = ref([])
 const formData = reactive({
     typeOfReport: "",
     report: "",
@@ -18,9 +30,8 @@ const formData = reactive({
 
 // Initialize the year selection
 const years = computed(() => {
-    const currentYear = new Date().getFullYear()
-    const startYear = currentYear - 10
-    const endYear = currentYear + 10
+    const startYear = formData.year - 40
+    const endYear = formData.year
 
     let yearArray = []
     for (let i = startYear; i <= endYear; i++) {
@@ -31,24 +42,145 @@ const years = computed(() => {
 })
 
 // Method
-const generateReport = () => {
-    isLoading.value = true
+const getLineItem = async () => {
     try {
-        
+        await apiClient.get('/sanctum/csrf-cookie')
+        await apiClient.get('/api/line-items', {
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': 'Bearer ' + store.user.token
+            }
+        }).then((response) => {
+            lineItems.value = response.data.data
+        })
     } catch (err) {
         console.log(err)
+        isLoading.value = false
         Swal.fire({
             title: err.response.statusText,
-            text: err.response.message.data,
+            text: err.response.data.message,
+            icon: 'error'
+        })
+    }
+}
+
+const getFundSources = async () => {
+    asyncLoader.value = true
+    if (formData.lineItem) {
+        try {
+            await apiClient.get('/sanctum/csrf-cookie')
+            await apiClient.get(`/api/fund-sources/by-line-item/${formData.lineItem}`, {
+                headers: {
+                    'Accept': 'application/json',
+                    'Authorization': 'Bearer ' + store.user.token
+                }
+            }).then((response) => {
+                fundSources.value = response.data.data
+                formData.fundSource = ""
+                formData.program = ""
+            })
+        } catch (err) {
+            console.log(err)
+            Swal.fire({
+                title: err.response.statusText,
+                text: err.response.data.message,
+                icon: "error"
+            })
+        }
+    } else {
+        fundSources.value = ""
+        formData.fundSource = ""
+        programs.value = ""
+        formData.program = ""
+    }
+    asyncLoader.value = false
+}
+
+const getPrograms = async () => {
+    asyncLoader.value = true
+    if (formData.lineItem) {
+        try {
+            await apiClient.get('/sanctum/csrf-cookie')
+            await apiClient.get(`/api/allocations/by-line-and-fund/${formData.lineItem}/${formData.fundSource}`, {
+                headers: {
+                    'Accept': 'application/json',
+                    'Authorization': 'Bearer ' + store.user.token
+                }
+            }).then((response) => {
+                programs.value = response.data.data
+                formData.program = ""
+            })
+        } catch (err) {
+            console.log(err)
+            Swal.fire({
+                title: err.response.statusText,
+                text: err.response.data.message,
+                icon: "error"
+            })
+        }
+    } else {
+        programs.value = ""
+        formData.program = ""
+    }
+    asyncLoader.value = false
+}
+
+const generateReport = async () => {
+    try {
+        await apiClient.get('/sanctum/csrf-cookie')
+        // per PROGRAM
+        if (formData.typeOfReport == 1) {
+            await apiClient.get(`/api/get-report-by-account-title?typeofreport=${formData.typeOfReport}&report=${formData.report}&year=${formData.year}&quarter=${formData.quarter}&program=${formData.program}`, {
+                headers: {
+                    'Accept': 'application/json',
+                    'Authorization': 'Bearer ' + store.user.token
+                }
+            }).then((response) => {
+                if (Object.keys(response.data.data).length) {
+                    isReportTemplatePerAccountTitleOpen.value = true
+                    response.data.data['formData'] = formData
+                    reportData.value = response.data.data
+                } else {
+                    Swal.fire({
+                        title: "No records found",
+                        icon: 'info'
+                    })
+                }
+            })
+        } else if (formData.typeOfReport == 2) {
+            // per FUND SOURCE
+
+        } else if (formData.typeOfReport == 3) {
+            // per FUND SOURCE
+
+        }
+    } catch (err) {
+        console.log(err)
+        isLoading.value = false
+        Swal.fire({
+            title: err.response.statusText,
+            text: err.response.data.message,
             icon: 'error'
         })
     }
     isLoading.value = false
 }
 
+const closePerAccountTitleReportModal = () => {
+    isReportTemplatePerAccountTitleOpen.value = false
+    reportData.value = []
+}
+
+// onMounted
+onMounted(() => {
+    getLineItem()
+})
+
 </script>
 
 <template>
+    <ReportTemplatePerAccountTitle :is-report-template-open="isReportTemplatePerAccountTitleOpen" :report-data="reportData" @close="closePerAccountTitleReportModal"></ReportTemplatePerAccountTitle>
+
     <BudgetNavAndSidebar>
         <h1 class="text-2xl font-bold mb-1">
             Reports
@@ -83,8 +215,8 @@ const generateReport = () => {
                                     class="block text-sm p-2 w-full rounded-md border border-gray-40">
                                     <option value="" class="block text-sm">--- Please select the report ---
                                     </option>
-                                    <option value="1">Disbursement</option>
-                                    <option value="2">Obligation</option>
+                                    <option value="1">Obligation</option>
+                                    <option value="2">Disbursement</option>
                                 </select>
                             </div>
                         </div>
@@ -116,10 +248,10 @@ const generateReport = () => {
                                     class="block text-sm p-2 w-full rounded-md border border-gray-40">
                                     <option value="" class="block text-sm">--- Please select the quarter ---
                                     </option>
-                                    <option value="1,2,3">1st Quarter</option>
-                                    <option value="4,5,6">2nd Quarter</option>
-                                    <option value="7,8,9">3rd Quarter</option>
-                                    <option value="10,11,12">4th Quarter</option>
+                                    <option value="1">1st Quarter</option>
+                                    <option value="2">2nd Quarter</option>
+                                    <option value="3">3rd Quarter</option>
+                                    <option value="4">4th Quarter</option>
                                 </select>
                             </div>
                         </div>
@@ -134,9 +266,12 @@ const generateReport = () => {
                             <label for="lineItem" class="block mb-1 text-md font-bold text-gray-600">Line item</label>
                             <div class="relative">
                                 <select name="lineItem" id="lineItem" v-model="formData.lineItem"
-                                    class="block text-sm p-2 w-full rounded-md border border-gray-40">
+                                    class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                                    @change="getFundSources">
                                     <option value="" class="block text-sm">--- Please select the line item ---
                                     </option>
+                                    <option v-for="lineItem in lineItems" :key="lineItem.id" :value="lineItem.id">{{
+                                        lineItem.name }}</option>
                                 </select>
                             </div>
                         </div>
@@ -146,13 +281,16 @@ const generateReport = () => {
                     <!-- Fund Source -->
                     <div v-if="formData.typeOfReport == 1 || formData.typeOfReport == 2">
                         <div class="mt-2">
-                            <label for="fundSource" class="block mb-1 text-md font-bold text-gray-600">Fund
+                            <label for="fund_source" class="block mb-1 text-md font-bold text-gray-600">Fund
                                 Source</label>
                             <div class="relative">
-                                <select name="fundSource" id="fundSource" v-model="formData.fundSource"
-                                    class="block text-sm p-2 w-full rounded-md border border-gray-40">
-                                    <option value="" class="block text-sm">--- Please select the fund source ---
-                                    </option>
+                                <select name="fund_source" id="fund_source"
+                                    class="block text-sm w-full p-2 rounded-md border border-gray-40 bg-white"
+                                    v-model="formData.fundSource" :disabled="asyncLoader" @change="getPrograms">
+                                    <option value="">--- Please select a fund source ---</option>
+                                    <option v-for="fundSource in fundSources" :key="fundSource.id"
+                                        :value="fundSource.id">{{
+                                            fundSource.code }}</option>
                                 </select>
                             </div>
                         </div>
@@ -162,12 +300,15 @@ const generateReport = () => {
                     <!-- Program -->
                     <div v-if="formData.typeOfReport == 1">
                         <div class="mt-2">
-                            <label for="program" class="block mb-1 text-md font-bold text-gray-600">Program</label>
+                            <label for="program" class="block mb-1 text-md font-bold text-gray-600">Programs</label>
                             <div class="relative">
-                                <select name="program" id="program" v-model="formData.program"
-                                    class="block text-sm p-2 w-full rounded-md border border-gray-40">
-                                    <option value="" class="block text-sm">--- Please select the program ---
-                                    </option>
+                                <select name="program" id="program"
+                                    class="block text-sm w-full p-2 rounded-md border border-gray-40 bg-white"
+                                    v-model="formData.program"
+                                    :disabled="asyncLoader">
+                                    <option value="">--- Please select a program ---</option>
+                                    <option v-for="program in programs" :key="program.id" :value="program.id">{{
+                                        program.program }}</option>
                                 </select>
                             </div>
                         </div>
@@ -176,7 +317,8 @@ const generateReport = () => {
                 </div>
 
                 <div class="flex gap-3 mt-3">
-                    <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" @click.prevent="generateReport">
+                    <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+                        @click.prevent="generateReport">
                         Generate
                     </button>
                 </div>
