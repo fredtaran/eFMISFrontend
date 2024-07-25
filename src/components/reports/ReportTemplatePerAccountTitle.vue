@@ -1,7 +1,12 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import dayjs from 'dayjs'
+import Swal from 'sweetalert2'
+import apiClient from '@/services/apiClient'
+import { useUserStore } from '@/store'
 
+// Initialize store
+const store = useUserStore()
 
 // Initialize props
 const props = defineProps({
@@ -17,6 +22,9 @@ const props = defineProps({
 })
 
 // Initialize variables
+const lineItemDetails = ref()
+const allocationDetails = ref()
+const fundSourceDetails = ref()
 
 // Initialize emits
 const emit = defineEmits([
@@ -37,10 +45,41 @@ const reportDataToDisplay = computed(() => {
         let endIndex = unpack.length - 1
         unpack.splice(startIndex, endIndex)
 
+        let row_grand_total = 0;
+
+        unpack.forEach((item, index) => {
+            if (index != 0) {
+                row_grand_total += parseFloat(item)
+            }
+        })
+
+        unpack.push(row_grand_total)
+        
         dataArray.push(unpack)
     })
 
     return dataArray
+})
+
+const totalsByColumn = computed(() => {
+    let totals = []
+    let column_grand_total = 0
+
+    for (let i = 1; i <= months.value; i++) {
+        const total = reportDataToDisplay.value.reduce((acc, row) => {
+            return acc + parseFloat(row[i])
+        }, 0)
+
+        totals.push(total)
+    }
+
+    totals.forEach(item => {
+        column_grand_total += parseFloat(item)
+    })
+
+    totals.push(column_grand_total)
+
+    return totals
 })
 
 // Method
@@ -53,10 +92,75 @@ const getMonthName = (monthNumber) => {
     return date.format('MMMM')
 }
 
+const getLineDetails = async () => {
+    try {
+        await apiClient.get('/sanctum/csrf-cookie')
+        await apiClient.get(`/api/line-items/${props.reportData.formData.lineItem}`, {
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': 'Bearer ' + store.user.token
+            }
+        }).then((response) => {
+            lineItemDetails.value = response.data.data
+        })
+    } catch (err) {
+        console.log(err)
+        Swal.fire({
+            title: err.response.statusText,
+            text: err.response.data.message,
+            icon: 'error'
+        })
+    }
+}
+
+const getProgramDetails = async () => {
+    try {
+        await apiClient.get('/sanctum/csrf-cookie')
+        await apiClient.get(`/api/allocations/${props.reportData.formData.program}`, {
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': 'Bearer ' + store.user.token
+            }
+        }).then((response) => {
+            allocationDetails.value = response.data.data
+        })
+    } catch (err) {
+        console.log(err)
+        Swal.fire({
+            title: err.response.statusText,
+            text: err.response.data.message,
+            icon: 'error'
+        })
+    }
+}
+
+const getFundSourceDetails = async () => {
+    try {
+        await apiClient.get('/sanctum/csrf-cookie')
+        await apiClient.get(`/api/fund-sources/${props.reportData.formData.fundSource}`, {
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': 'Bearer ' + store.user.token
+            }
+        }).then((response) => {
+            fundSourceDetails.value = response.data.data
+        })
+    } catch (err) {
+        console.log(err)
+        Swal.fire({
+            title: err.response.statusText,
+            text: err.response.data.message,
+            icon: 'error'
+        })
+    }
+}
+
 // watch
 watch(() => props.isReportTemplateOpen, () => {
     if (props.isReportTemplateOpen) {
-        console.log(props.reportData)
+        getLineDetails()
+        getProgramDetails()
+        getFundSourceDetails()
     }
 })
 
@@ -81,7 +185,7 @@ watch(() => props.isReportTemplateOpen, () => {
                 <div id="report">
                     <div class="grid grid-cols-3 gap-3 mb-2">
                         <div class="flex justify-end">
-                            <img src="@/assets/images/logo.png" alt="DOH Logo" class="h-24 w-24">
+                            <img src="@/assets/images/logo.png" alt="DOH Logo" class="h-24 w-24 shadow-lg shadow-[#01579B] rounded-full">
                         </div>
 
                         <div class="flex flex-col justify-center items-center">
@@ -90,13 +194,13 @@ watch(() => props.isReportTemplateOpen, () => {
                         </div>
 
                         <div class="flex justify-start">
-                            <img src="@/assets/images/DOHCHDNM.png" alt="DOHCHDNM Logo" class="h-24 w-24">
+                            <img src="@/assets/images/DOHCHDNM.png" alt="DOHCHDNM Logo" class="h-24 w-24 shadow-lg shadow-[#01579B] rounded-full">
                         </div>
                     </div>
 
                     <div class="bg-[#01579B] text-center py-3">
-                        <h5 class="text-white text-md font-extrabold">OBLIGATION PER ACCOUNT TITLE FOR MOOE, STO FUND SOURCE STO-ICT PROGRAM</h5>
-                        <h5 class="text-white text-md font-extrabold">CY 2024</h5>
+                        <h5 class="text-white text-md font-extrabold">{{ props.reportData.formData.report == 1 ? 'OBLIGATION' : 'DISBURSEMENT' }} PER ACCOUNT TITLE FOR {{ lineItemDetails?.code }}, {{ fundSourceDetails?.code }} FUND SOURCE {{ allocationDetails?.code }} PROGRAM</h5>
+                        <h5 class="text-white text-md font-extrabold">CY {{ props.reportData.formData.year }}</h5>
                     </div>
 
                     <div class="mt-1">
@@ -110,10 +214,23 @@ watch(() => props.isReportTemplateOpen, () => {
                             </thead>
                             <tbody>
                                 <tr v-for="(reportData, index) in reportDataToDisplay" :key="index">
-                                    <td v-for="(data, index) in reportData" :key="index" :class="{ 'text-start': index == 0 }">{{ data }}</td>
+                                    <td v-for="(data, index) in reportData" :key="index" class="text-sm py-1 border-b-2" :class="{ 'text-start': index == 0, 'text-end': index != 0 }">
+                                        {{ index != 0 ? new Intl.NumberFormat('fil-PH', {
+                                            style: 'currency',
+                                            currency: 'PHP',
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        }).format(data) : data }}
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td class="text-end font-bold text-lg">GRAND TOTAL</td>
+                                    <td v-for="(total, index) in totalsByColumn" :key="index" class="text-end font-bold">{{ new Intl.NumberFormat('fil-PH', {
+                                        style: 'currency',
+                                        currency: 'PHP',
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                    }).format(total) }}</td>
                                 </tr>
                             </tbody>
                         </table>

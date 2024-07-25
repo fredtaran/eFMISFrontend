@@ -31,7 +31,7 @@ const formData = reactive({
 // Initialize the year selection
 const years = computed(() => {
     const startYear = formData.year - 40
-    const endYear = formData.year
+    const endYear = new Date().getFullYear()
 
     let yearArray = []
     for (let i = startYear; i <= endYear; i++) {
@@ -143,7 +143,7 @@ const generateReport = async () => {
                 } else {
                     Swal.fire({
                         title: "No records found",
-                        icon: 'info'
+                        icon: 'warning'
                     })
                 }
             })
@@ -151,7 +151,7 @@ const generateReport = async () => {
             // per FUND SOURCE
 
         } else if (formData.typeOfReport == 3) {
-            // per FUND SOURCE
+            // per LINE ITEM
 
         }
     } catch (err) {
@@ -169,6 +169,7 @@ const generateReport = async () => {
 const closePerAccountTitleReportModal = () => {
     isReportTemplatePerAccountTitleOpen.value = false
     reportData.value = []
+    reportData.formData = []
 }
 
 // onMounted
