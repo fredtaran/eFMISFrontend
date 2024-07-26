@@ -1,6 +1,7 @@
 <script setup>
 import BudgetNavAndSidebar from '@/components/budget/NavAndSidebar.vue'
 import ReportTemplatePerAccountTitle from '@/components/reports/ReportTemplatePerAccountTitle.vue'
+import ReportTemplatePerProgram from '@/components/reports/ReportTemplatePerProgram.vue'
 import Loader from '@/components/Loader.vue'
 import apiClient from '@/services/apiClient'
 import Swal from 'sweetalert2'
@@ -12,7 +13,8 @@ const store = useUserStore()
 
 // Initialize variables
 const isLoading = ref(false)
-const isReportTemplatePerAccountTitleOpen = ref(false)
+const isReportTemplatePerAccountTitleOpenModal = ref(false)
+const isReportTemplatePerProgramModal = ref(false)
 const lineItems = ref('')
 const fundSources = ref('')
 const programs = ref('')
@@ -137,7 +139,7 @@ const generateReport = async () => {
                 }
             }).then((response) => {
                 if (Object.keys(response.data.data).length) {
-                    isReportTemplatePerAccountTitleOpen.value = true
+                    isReportTemplatePerAccountTitleOpenModal.value = true
                     response.data.data['formData'] = formData
                     reportData.value = response.data.data
                 } else {
@@ -149,6 +151,23 @@ const generateReport = async () => {
             })
         } else if (formData.typeOfReport == 2) {
             // per FUND SOURCE
+            await apiClient.get(`/api/get-report-by-program?typeofreport=${formData.typeOfReport}&report=${formData.report}&year=${formData.year}&quarter=${formData.quarter}`, {
+                headers: {
+                    'Accept': 'application/json',
+                    'Authorization': 'Bearer ' + store.user.token
+                }
+            }).then((response) => {
+                if (Object.keys(response.data.data).length) {
+                    isReportTemplatePerProgramModal.value = true
+                    response.data.data['formData'] = formData
+                    reportData.value = response.data.data
+                } else {
+                    Swal.fire({
+                        title: "No records found",
+                        icon: 'warning'
+                    })
+                }
+            })
 
         } else if (formData.typeOfReport == 3) {
             // per LINE ITEM
@@ -167,7 +186,13 @@ const generateReport = async () => {
 }
 
 const closePerAccountTitleReportModal = () => {
-    isReportTemplatePerAccountTitleOpen.value = false
+    isReportTemplatePerAccountTitleOpenModal.value = false
+    reportData.value = []
+    reportData.formData = []
+}
+
+const closePerProgramReportModal = () => {
+    isReportTemplatePerProgramModal.value = false
     reportData.value = []
     reportData.formData = []
 }
@@ -180,7 +205,9 @@ onMounted(() => {
 </script>
 
 <template>
-    <ReportTemplatePerAccountTitle :is-report-template-open="isReportTemplatePerAccountTitleOpen" :report-data="reportData" @close="closePerAccountTitleReportModal"></ReportTemplatePerAccountTitle>
+    <ReportTemplatePerAccountTitle :is-report-template-per-account-title-open="isReportTemplatePerAccountTitleOpenModal"
+        :report-data="reportData" @close="closePerAccountTitleReportModal"></ReportTemplatePerAccountTitle>
+    <ReportTemplatePerProgram :is-report-template-per-program-open="isReportTemplatePerProgramModal" :report-data="reportData" @close="closePerProgramReportModal"></ReportTemplatePerProgram>
 
     <BudgetNavAndSidebar>
         <h1 class="text-2xl font-bold mb-1">
@@ -305,8 +332,7 @@ onMounted(() => {
                             <div class="relative">
                                 <select name="program" id="program"
                                     class="block text-sm w-full p-2 rounded-md border border-gray-40 bg-white"
-                                    v-model="formData.program"
-                                    :disabled="asyncLoader">
+                                    v-model="formData.program" :disabled="asyncLoader">
                                     <option value="">--- Please select a program ---</option>
                                     <option v-for="program in programs" :key="program.id" :value="program.id">{{
                                         program.program }}</option>

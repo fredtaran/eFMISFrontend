@@ -10,7 +10,7 @@ const store = useUserStore()
 
 // Initialize props
 const props = defineProps({
-    isReportTemplateOpen: {
+    isReportTemplatePerAccountTitleOpen: {
         type: Boolean,
         required: true
     },
@@ -156,8 +156,8 @@ const getFundSourceDetails = async () => {
 }
 
 // watch
-watch(() => props.isReportTemplateOpen, () => {
-    if (props.isReportTemplateOpen) {
+watch(() => props.isReportTemplatePerAccountTitleOpen, () => {
+    if (props.isReportTemplatePerAccountTitleOpen) {
         getLineDetails()
         getProgramDetails()
         getFundSourceDetails()
@@ -168,7 +168,7 @@ watch(() => props.isReportTemplateOpen, () => {
 
 <template>
     <div class="fixed top-0 left-0 w-[100vw] h-[100vh] bg-[rgba(0,0,0,0.5)] flex justify-center items-center z-[100]"
-        v-if="isReportTemplateOpen">
+        v-if="isReportTemplatePerAccountTitleOpen">
         <div class="bg-white p-5 w-[95vw] h-[80vh] rounded-[5px] overflow-y-auto relative animate-fade-in-up">
             <button type="button"
                 class="absolute right-0 mr-4 top-3 text-white font-bold py-2 mt-2 px-4 rounded bg-[#E53935] hover:bg-[#B71C1C] hover:shadow-lg hover:shadow-[#B71C1C] transition duration-150 ease-in-out"
