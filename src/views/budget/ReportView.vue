@@ -2,6 +2,7 @@
 import BudgetNavAndSidebar from '@/components/budget/NavAndSidebar.vue'
 import ReportTemplatePerAccountTitle from '@/components/reports/ReportTemplatePerAccountTitle.vue'
 import ReportTemplatePerProgram from '@/components/reports/ReportTemplatePerProgram.vue'
+import ReportTemplatePerFundSource from '@/components/reports/ReportTemplatePerFundSource.vue'
 import Loader from '@/components/Loader.vue'
 import apiClient from '@/services/apiClient'
 import Swal from 'sweetalert2'
@@ -14,7 +15,8 @@ const store = useUserStore()
 // Initialize variables
 const isLoading = ref(false)
 const isReportTemplatePerAccountTitleOpenModal = ref(false)
-const isReportTemplatePerProgramModal = ref(false)
+const isReportTemplatePerProgramOpenModal = ref(false)
+const isReportTemplatePerFundSourceOpenModal = ref(false)
 const lineItems = ref('')
 const fundSources = ref('')
 const programs = ref('')
@@ -151,14 +153,14 @@ const generateReport = async () => {
             })
         } else if (formData.typeOfReport == 2) {
             // per FUND SOURCE
-            await apiClient.get(`/api/get-report-by-program?typeofreport=${formData.typeOfReport}&report=${formData.report}&year=${formData.year}&quarter=${formData.quarter}`, {
+            await apiClient.get(`/api/get-report-by-program?typeofreport=${formData.typeOfReport}&report=${formData.report}&year=${formData.year}&quarter=${formData.quarter}&fundSource=${formData.fundSource}`, {
                 headers: {
                     'Accept': 'application/json',
                     'Authorization': 'Bearer ' + store.user.token
                 }
             }).then((response) => {
                 if (Object.keys(response.data.data).length) {
-                    isReportTemplatePerProgramModal.value = true
+                    isReportTemplatePerProgramOpenModal.value = true
                     response.data.data['formData'] = formData
                     reportData.value = response.data.data
                 } else {
@@ -171,7 +173,16 @@ const generateReport = async () => {
 
         } else if (formData.typeOfReport == 3) {
             // per LINE ITEM
-
+            await apiClient.get(`/api/get-report-by-fund-source?typeofreport=${formData.typeOfReport}&report=${formData.report}&year=${formData.year}&quarter=${formData.quarter}&lineItem=${formData.lineItem}`, {
+                headers: {
+                    'Accept': 'application/json',
+                    'Authorization': 'Bearer ' + store.user.token
+                }
+            }).then((response) => {
+                isReportTemplatePerFundSourceOpenModal.value = true
+                response.data.data['formData'] = formData
+                reportData.value = response.data.data
+            })
         }
     } catch (err) {
         console.log(err)
@@ -192,7 +203,13 @@ const closePerAccountTitleReportModal = () => {
 }
 
 const closePerProgramReportModal = () => {
-    isReportTemplatePerProgramModal.value = false
+    isReportTemplatePerProgramOpenModal.value = false
+    reportData.value = []
+    reportData.formData = []
+}
+
+const closePerFundSourceReportModal = () => {
+    isReportTemplatePerFundSourceOpenModal.value = false
     reportData.value = []
     reportData.formData = []
 }
@@ -207,7 +224,8 @@ onMounted(() => {
 <template>
     <ReportTemplatePerAccountTitle :is-report-template-per-account-title-open="isReportTemplatePerAccountTitleOpenModal"
         :report-data="reportData" @close="closePerAccountTitleReportModal"></ReportTemplatePerAccountTitle>
-    <ReportTemplatePerProgram :is-report-template-per-program-open="isReportTemplatePerProgramModal" :report-data="reportData" @close="closePerProgramReportModal"></ReportTemplatePerProgram>
+    <ReportTemplatePerProgram :is-report-template-per-program-open="isReportTemplatePerProgramOpenModal" :report-data="reportData" @close="closePerProgramReportModal"></ReportTemplatePerProgram>
+    <ReportTemplatePerFundSource :is-report-template-per-fund-source-open="isReportTemplatePerFundSourceOpenModal" :report-data="reportData" @close="closePerFundSourceReportModal"></ReportTemplatePerFundSource>
 
     <BudgetNavAndSidebar>
         <h1 class="text-2xl font-bold mb-1">
