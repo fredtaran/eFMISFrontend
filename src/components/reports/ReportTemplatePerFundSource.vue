@@ -4,6 +4,7 @@ import dayjs from 'dayjs'
 import Swal from 'sweetalert2'
 import apiClient from '@/services/apiClient'
 import { useUserStore } from '@/store'
+import html2pdf from 'html2pdf.js'
 
 // Initialize store
 const store = useUserStore()
@@ -114,7 +115,11 @@ const getLineDetails = async () => {
 }
 
 const printToPDF = () => {
-    
+    // html2pdf(document.getElementById('element-to-convert'), {
+    //     margin: 0.1,
+    //     filename: 'text.pdf',
+    //     jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
+    // })
 }
 
 // watch
