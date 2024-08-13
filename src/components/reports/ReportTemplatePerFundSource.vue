@@ -1,10 +1,9 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import dayjs from 'dayjs'
 import Swal from 'sweetalert2'
 import apiClient from '@/services/apiClient'
 import { useUserStore } from '@/store'
-import html2pdf from 'html2pdf.js'
 
 // Initialize store
 const store = useUserStore()
@@ -26,6 +25,9 @@ const props = defineProps({
 const lineItemDetails = ref()
 
 // Initialize emits
+const dataForReport = reactive({
+    months: ""
+})
 const emit = defineEmits([
     'close'
 ])
@@ -114,12 +116,31 @@ const getLineDetails = async () => {
     }
 }
 
-const printToPDF = () => {
-    // html2pdf(document.getElementById('element-to-convert'), {
-    //     margin: 0.1,
-    //     filename: 'text.pdf',
-    //     jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
-    // })
+const printToPDF = async () => {
+    try {
+        dataForReport.months = months.value
+        dataForReport.reportDataToDisplay = reportDataToDisplay.value.toString()
+        // dataForReport.push(totalsByColumn)
+        // dataForReport.push(getLineDetails)
+
+        await apiClient.get('/sanctum/csrf-cookie')
+        await apiClient.post('/api/generate-report', dataForReport, {
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': 'Bearer ' + store.user.token,
+            },
+            responseType: 'blob'
+        }).then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]))
+            const link = document.createElement('a')
+            link.href = url
+            link.setAttribute('download', 'report.pdf')
+            document.body.appendChild(link)
+            link.click()
+        })
+    } catch (err) {
+        console.log(err)
+    }
 }
 
 // watch
