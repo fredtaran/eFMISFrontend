@@ -143,6 +143,31 @@ const printToPDF = async () => {
     }
 }
 
+const downloadExcel = async () => {
+    try {
+        dataForReport.months = months.value
+        dataForReport.reportDataToDisplay = reportDataToDisplay.value.toString()
+        
+        await apiClient.get('/sanctum/csrf-cookie')
+        await apiClient.post('/api/generate-report-excel', dataForReport, {
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': 'Bearer ' + store.user.token,
+            },
+            responseType: 'blob'
+        }).then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]))
+            const link = document.createElement('a')
+            link.href = url
+            link.setAttribute('download', 'report.xlsx')
+            document.body.appendChild(link)
+            link.click()
+        })
+    } catch (err) {
+        console.log(err)
+    }
+}
+
 // watch
 watch(() => props.isReportTemplatePerFundSourceOpen, () => {
     if (props.isReportTemplatePerFundSourceOpen) {
@@ -162,8 +187,13 @@ watch(() => props.isReportTemplatePerFundSourceOpen, () => {
             </button>
 
             <button type="button"
-                class="absolute right-20 mr-4 top-3 text-white font-bold py-2 mt-2 px-4 rounded bg-[#42A5F5] hover:bg-[#0D47A1] hover:shadow-lg hover:shadow-[#0D47A1] transition duration-150 ease-in-out"
-                @click="printToPDF">Print
+                class="absolute right-24 top-3 text-white font-bold py-2 mt-2 px-4 rounded bg-[#42A5F5] hover:bg-[#0D47A1] hover:shadow-lg hover:shadow-[#0D47A1] transition duration-150 ease-in-out"
+                title="Download PDF" @click="printToPDF"><v-icon>mdi-file-pdf-box</v-icon>
+            </button>
+
+            <button type="button"
+                class="absolute right-40 top-3 text-white font-bold py-2 mt-2 px-4 rounded bg-[#42A5F5] hover:bg-[#0D47A1] hover:shadow-lg hover:shadow-[#0D47A1] transition duration-150 ease-in-out"
+                title="Download Excel" @click="downloadExcel"><v-icon>mdi-file-excel</v-icon>
             </button>
 
             <div class="mb-4 break-normal w-5/6">

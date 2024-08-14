@@ -22,7 +22,7 @@ const vuetify = createVuetify({
 })
 
 pinia.use(createPersistedState({
-    storage: sessionStorage
+    storage: localStorage
 }))
 
 app.use(router)
