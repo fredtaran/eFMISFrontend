@@ -6,6 +6,7 @@ export const useUserStore = defineStore({
 
     state: () => ({
         user: null,
+        lastLogin: new Date()
     }),
 
     getter: {
@@ -17,13 +18,14 @@ export const useUserStore = defineStore({
     actions: {
         async login(credentials) {
             await apiClient.post('/api/login', credentials, {
-                                headers: {
-                                    'Accept': 'application/json'
-                                }
-                            })
-                            .then((response) => {
-                                this.user = response.data
-                            })
+                headers: {
+                    'Accept': 'application/json'
+                }
+            })
+                .then((response) => {
+                    this.user = response.data
+                    this.lastLogin = new Date()
+                })
         },
 
         async logout() {
@@ -38,6 +40,19 @@ export const useUserStore = defineStore({
                 })
             } catch (err) {
                 console.log(err)
+            }
+        },
+
+        checkAndRemoveExpiredAuthentication() {
+            const now = new Date()
+            const expirationTime = new Date(new Date(this.lastLogin).getTime() + 30 * 1000)
+
+            console.log("exp" + expirationTime)
+
+            if (expirationTime && expirationTime > now) {
+                console.log("fire")
+                this.user = null
+                this.lastLogin = null
             }
         }
     },

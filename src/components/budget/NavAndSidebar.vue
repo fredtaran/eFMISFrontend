@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import Loader from '../Loader.vue'
 import apiClient from '@/services/apiClient'
 import { useUserStore } from '@/store'
+import Swal from 'sweetalert2'
 
 // Load the necessary methods needed by the flowbite drawers
 onMounted(() => {
@@ -44,6 +45,21 @@ const logout = async () => {
         })
     }
 }
+
+// Run every 30 secs
+onMounted(() => {
+    if (store.lastLogin != null) {
+        setInterval(() => {
+            store.checkAndRemoveExpiredAuthentication(); // Call the action defined in the store
+            Swal.fire({
+                title: "Session expired!",
+                icon: "warning"
+            }).then(() => {
+                router.push({ name: 'login' })
+            })
+        }, 5 * 1000); // Run every 60 seconds (60000 milliseconds)
+    }
+})
 
 </script>
 
