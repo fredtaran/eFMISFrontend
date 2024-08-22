@@ -46,21 +46,6 @@ const logout = async () => {
     }
 }
 
-// Run every 30 secs
-onMounted(() => {
-    if (store.lastLogin != null) {
-        setInterval(() => {
-            store.checkAndRemoveExpiredAuthentication(); // Call the action defined in the store
-            Swal.fire({
-                title: "Session expired!",
-                icon: "warning"
-            }).then(() => {
-                router.push({ name: 'login' })
-            })
-        }, 5 * 1000); // Run every 60 seconds (60000 milliseconds)
-    }
-})
-
 </script>
 
 <template>

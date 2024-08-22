@@ -28,6 +28,7 @@ const isLoading = ref(false)
 const roles = ref()
 const divisions = ref()
 const sections = ref()
+const twg_classifications = ref()
 const formData = reactive({
     firstname: "",
     middlename: "",
@@ -36,7 +37,8 @@ const formData = reactive({
     username: "",
     division: "",
     section: "",
-    roles: ""
+    roles: "",
+    twg_classification: ""
 })
 
 // Initialize validation rules
@@ -93,14 +95,15 @@ const saveUser = async () => {
                     text: "A new user has been successfully added.",
                     icon: "success"
                 }).then(() => {
-                    formData.firstname = ""
-                    formData.middlename = ""
-                    formData.lastname = ""
-                    formData.suffix = ""
-                    formData.username = ""
-                    formData.division = ""
-                    formData.section = ""
-                    formData.roles = ""
+                    formData.firstname          = ""
+                    formData.middlename         = ""
+                    formData.lastname           = ""
+                    formData.suffix             = ""
+                    formData.username           = ""
+                    formData.division           = ""
+                    formData.section            = ""
+                    formData.roles              = ""
+                    formData.twg_classification = ""
                     v$.value.$reset()
                 })
             })
@@ -181,6 +184,29 @@ watch(() => formData.lastname, () => {
     formData.username = `${formData.firstname}.${formData.lastname}`.toLowerCase().replace(/\s+/g, '');
 })
 
+watch(() => formData.roles, async () => {
+    if (formData.roles == 4) {
+        try {
+            await apiClient.get('/sanctum/csrf-cookie')
+            await apiClient.get('/api/twg-classifications', {
+                headers: {
+                    'Accept': 'application/json',
+                    'Authorization': 'Bearer ' + store.user.token
+                }
+            }).then((response) => {
+                twg_classifications.value = response.data.data
+            })
+        } catch (err) {
+            console.log(err)
+            Swal.fire({
+                title: err.response.statusText,
+                text: err.response.data.message,
+                icon: "error"
+            })
+        }
+    }
+})
+
 </script>
 
 <template>
@@ -191,50 +217,54 @@ watch(() => formData.lastname, () => {
                 <h2 class="text-2xl">Add User</h2>
             </div>
 
-            <form @submit.prevent="saveUser" class="w-[50rem] h-[35rem] mx-auto overflow-y-auto">
-                <!-- Firstname -->
-                <div class="mt-2">
-                    <label for="firstname" class="block mb-1 text-md font-bold text-gray-600">Firstname</label>
-                    <div class="relative">
-                        <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40"
-                            id="firstname" autocomplete="off" v-model="formData.firstname">
+            <form @submit.prevent="saveUser" class="w-[50rem] h-auto mx-auto overflow-y-auto">
+                <div class="grid grid-cols-2 gap-2">
+                    <!-- Firstname -->
+                    <div class="mt-2">
+                        <label for="firstname" class="block mb-1 text-md font-bold text-gray-600">Firstname</label>
+                        <div class="relative">
+                            <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                                id="firstname" autocomplete="off" v-model="formData.firstname">
+                        </div>
+                        <span class="text-sm text-red-700 font-italic mb-5" v-for="error in v$.firstname.$errors"
+                            :key="error.$uid">{{ error.$message }}</span>
                     </div>
-                    <span class="text-sm text-red-700 font-italic mb-5" v-for="error in v$.firstname.$errors"
-                        :key="error.$uid">{{ error.$message }}</span>
-                </div>
-                <!-- End firstname -->
+                    <!-- End firstname -->
 
-                <!-- Middlename -->
-                <div class="mt-2">
-                    <label for="middlename" class="block mb-1 text-md font-bold text-gray-600">Middlename</label>
-                    <div class="relative">
-                        <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40"
-                            id="middlename" autocomplete="off" v-model="formData.middlename">
+                    <!-- Middlename -->
+                    <div class="mt-2">
+                        <label for="middlename" class="block mb-1 text-md font-bold text-gray-600">Middlename</label>
+                        <div class="relative">
+                            <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                                id="middlename" autocomplete="off" v-model="formData.middlename">
+                        </div>
                     </div>
+                    <!-- End middlename -->
                 </div>
-                <!-- End middlename -->
 
-                <!-- Lastname -->
-                <div class="mt-2">
-                    <label for="lastname" class="block mb-1 text-md font-bold text-gray-600">Lastname</label>
-                    <div class="relative">
-                        <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40"
-                            id="lastname" autocomplete="off" v-model="formData.lastname">
+                <div class="grid grid-cols-2 gap-2">
+                    <!-- Lastname -->
+                    <div class="mt-2">
+                        <label for="lastname" class="block mb-1 text-md font-bold text-gray-600">Lastname</label>
+                        <div class="relative">
+                            <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                                id="lastname" autocomplete="off" v-model="formData.lastname">
+                        </div>
+                        <span class="text-sm text-red-700 font-italic mb-5" v-for="error in v$.lastname.$errors"
+                            :key="error.$uid">{{ error.$message }}</span>
                     </div>
-                    <span class="text-sm text-red-700 font-italic mb-5" v-for="error in v$.lastname.$errors"
-                        :key="error.$uid">{{ error.$message }}</span>
-                </div>
-                <!-- End lastname -->
+                    <!-- End lastname -->
 
-                <!-- Suffix -->
-                <div class="mt-2">
-                    <label for="suffix" class="block mb-1 text-md font-bold text-gray-600">Suffix</label>
-                    <div class="relative">
-                        <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40" id="suffix"
-                            autocomplete="off" v-model="formData.suffix">
+                    <!-- Suffix -->
+                    <div class="mt-2">
+                        <label for="suffix" class="block mb-1 text-md font-bold text-gray-600">Suffix</label>
+                        <div class="relative">
+                            <input type="text" class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                                id="suffix" autocomplete="off" v-model="formData.suffix">
+                        </div>
                     </div>
+                    <!-- End suffix -->
                 </div>
-                <!-- End suffix -->
 
                 <!-- Username -->
                 <div class="mt-2">
@@ -298,6 +328,21 @@ watch(() => formData.lastname, () => {
                         :key="error.$uid">{{ error.$message }}</span>
                 </div>
                 <!-- End role -->
+
+                <!-- If role is TWG -->
+                <div class="mt-2" v-if="formData.roles == 4">
+                    <label for="twg-type" class="block mb-1 text-md font-bold text-gray-600">TWG Group</label>
+                    <div class="relative">
+                        <select name="twg-type" id="twg-type" v-model="formData.twg_classification"
+                            class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                            :class="{ 'font-italic': formData.twg_classification === '' }">
+                            <option value="">--- Please select a TWG classification ---</option>
+                            <option v-for="twg in twg_classifications" :key="twg.id" :id="twg.id" :value="twg.id"
+                                class="not-italic">{{ twg.twg_title }}</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- End TWG classification -->
 
                 <div class="flex gap-3 mt-3">
                     <button type="submit"

@@ -60,6 +60,7 @@ const getUsers = async () => {
                 'Authorization': 'Bearer ' + store.user.token
             }
         }).then((response) => {
+            console.log(response.data.data)
             users.value = response.data.data
         })
     } catch (err) {
@@ -90,7 +91,7 @@ const forwardTo = async () => {
                     'Accept': 'application/json',
                     'Authorization': 'Bearer ' + store.user.token
                 }
-            }).then((response) => {
+            }).then(() => {
                 Swal.fire({
                     title: "Transaction successfully forwarded",
                     icon: "success"
@@ -136,8 +137,9 @@ onMounted(() => {
                             class="block text-sm p-2 w-full rounded-md border border-gray-40">
                             <option value="" class="block text-sm">--- Please select the user to forward ---</option>
                             <option v-for="user in usersExceptSuperadmin" :key="user.id" :value="user.id"
-                                class="block text-sm">{{
-                                    user.lastname }}, {{ user.firstname }}</option>
+                                class="flex justify-between block text-md">
+                                {{ user.lastname }}, {{ user.firstname }} - {{ user.division.shorthand }} - {{ String(user.roles[0]?.name).toUpperCase() }}
+                            </option>
                         </select>
                     </div>
                     <span class="text-sm text-red-700 font-italic mb-5" v-for="error in v$.user.$errors"
