@@ -60,7 +60,6 @@ const getUsers = async () => {
                 'Authorization': 'Bearer ' + store.user.token
             }
         }).then((response) => {
-            console.log(response.data.data)
             users.value = response.data.data
         })
     } catch (err) {

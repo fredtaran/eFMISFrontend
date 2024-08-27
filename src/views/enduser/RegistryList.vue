@@ -188,6 +188,32 @@ const retractTransaction = async (id) => {
     isLoading.value = false
 }
 
+const printTransmittal = async (id) => {
+    try {
+        await apiClient.get('/sanctum/csrf-cookie')
+        await apiClient.get(`/api/transactions/get-transmittal/${id}`, {
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': 'Bearer ' + store.user.token
+            }
+        }).then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]))
+            const link = document.createElement('a')
+            link.href = url
+            link.setAttribute('download', 'transmittal.pdf')
+            document.body.appendChild(link)
+            link.click()
+        })
+    } catch (err) {
+        console.log(err)
+        Swal.fire({
+            title: err.response.statusText,
+            text: err.response.data.message,
+            icon: "error"
+        })
+    }
+}
+
 // onMounted
 onMounted(() => {
     getTransactions()
@@ -272,39 +298,45 @@ onMounted(() => {
 
                             <td class="flex justify-center items-center">
                                 <button type="button"
-                                    class="p-2 mx-0.5 bg-[#26C6DA] rounded-full border-none text-white hover:border hover:shadow-lg hover:bg-[#006064] hover:shadow-[#006064] transition duration-150 ease-in-out"
+                                    class="p-2 mx-0.5 bg-[#D4E157] rounded-full border-none text-white hover:border hover:shadow-lg hover:bg-[#827717] hover:shadow-[#827717]"
+                                    title="Print Transmittal" @click.prevent="printTransmittal(props.item.id)">
+                                    <v-icon>mdi-printer</v-icon>
+                                </button>
+
+                                <button type="button"
+                                    class="p-2 mx-0.5 bg-[#26C6DA] rounded-full border-none text-white hover:border hover:shadow-lg hover:bg-[#006064] hover:shadow-[#006064]"
                                     title="View Logs" @click.prevent="openLogModal(props.item.id)">
                                     <v-icon>mdi-file-eye-outline</v-icon>
                                 </button>
 
                                 <button type="button"
-                                    class="p-2 mx-0.5 bg-[#5C6BC0] rounded-full border-none text-white hover:border hover:shadow-lg hover:bg-[#1A237E] hover:shadow-[#1A237E] transition duration-150 ease-in-out"
+                                    class="p-2 mx-0.5 bg-[#5C6BC0] rounded-full border-none text-white hover:border hover:shadow-lg hover:bg-[#1A237E] hover:shadow-[#1A237E]"
                                     title="View Transaction" @click.prevent="openTransactionDetailModal(props.item.id)">
                                     <v-icon>mdi-eye-outline</v-icon>
                                 </button>
 
                                 <button type="button"
-                                    class="p-2 mx-0.5 bg-[#66BB6A] rounded-full border-none text-white hover:border hover:shadow-lg hover:bg-[#1B5E20] hover:shadow-[#1B5E20] transition duration-150 ease-in-out"
+                                    class="p-2 mx-0.5 bg-[#66BB6A] rounded-full border-none text-white hover:border hover:shadow-lg hover:bg-[#1B5E20] hover:shadow-[#1B5E20]"
                                     title="Update" @click.prevent="">
                                     <v-icon dark>mdi-pencil</v-icon>
                                 </button>
 
                                 <button type="button"
-                                    class="p-2 mx-0.5 bg-[#26A69A] rounded-full border-none text-white hover:bg-[#004D40] hover:border hover:shadow-lg hover:shadow-[#004D40] transition duration-150 ease-in-out"
+                                    class="p-2 mx-0.5 bg-[#26A69A] rounded-full border-none text-white hover:bg-[#004D40] hover:border hover:shadow-lg hover:shadow-[#004D40]"
                                     title="Receive" @click.prevent="receiveTransaction(props.item.id)"
                                     v-if="props.item.to == store.user?.user.id && !props.item.received">
                                     <v-icon>mdi-download-outline</v-icon>
                                 </button>
 
                                 <button type="button"
-                                    class="p-2 mx-0.5 bg-[#26A69A] rounded-full border-none text-white hover:bg-[#004D40] hover:border hover:shadow-lg hover:shadow-[#004D40] transition duration-150 ease-in-out"
+                                    class="p-2 mx-0.5 bg-[#26A69A] rounded-full border-none text-white hover:bg-[#004D40] hover:border hover:shadow-lg hover:shadow-[#004D40]"
                                     title="Forward" @click.prevent="openForwardModal(props.item.id)"
                                     v-else-if="props.item.to == store.user?.user.id && props.item.received">
                                     <v-icon>mdi-share-outline</v-icon>
                                 </button>
 
                                 <button type="button"
-                                    class="p-2 mx-0.5 bg-[#EF5350] rounded-full border-none text-white hover:bg-[#B71C1C] hover:border hover:shadow-lg hover:shadow-[#B71C1C] transition duration-150 ease-in-out"
+                                    class="p-2 mx-0.5 bg-[#EF5350] rounded-full border-none text-white hover:bg-[#B71C1C] hover:border hover:shadow-lg hover:shadow-[#B71C1C]"
                                     :class="{ 'opacity-50 cursor-not-allowed': props.item.ada_no }" title="Retract"
                                     @click.prevent="retractTransaction(props.item.id)"
                                     v-else-if="store.user?.user.id == props.item.from && !props.item.received">
