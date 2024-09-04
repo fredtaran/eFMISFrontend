@@ -56,7 +56,11 @@ const formData = reactive({
     dv_year: "",
     obr_unpaid: 0,
     ada_no: "",
-    remarks: ""
+    remarks: "",
+    dv_tax: "",
+    dv_retention: "",
+    dv_penalty: "",
+    dv_gross: ""
 })
 
 // Method
@@ -225,6 +229,8 @@ const getPurchaseDetail = async () => {
                 'Authorization': 'Bearer ' + store.user.token
             }
         }).then(async (response) => {
+            console.log(response.data)
+
             formData.budget_no = response.data.data.purchase_details[0].budget_no
             formData.pr_no = response.data.data.purchase_details[0].pr_no
             formData.po_no = response.data.data.purchase_details[0].po_no
@@ -256,6 +262,10 @@ const getPurchaseDetail = async () => {
             formData.dv_month = response.data.data.dv_month || ""
             formData.dv_year = response.data.data.dv_year
             formData.dv_no = response.data.data.dv_no
+            formData.dv_gross = response.data.data.dv_gross
+            formData.dv_tax = response.data.data.dv_tax
+            formData.dv_retention = response.data.data.dv_retention
+            formData.dv_penalty = response.data.data.dv_penalty
             formData.ada_no = response.data.data.ada_no
             formData.remarks = response.data.data.remarks
             formData.pr_id = response.data.data.purchase_details[0].id
@@ -716,6 +726,56 @@ watch(() => formData.dv_amount, () => {
                             </div>
                             <span class="text-sm text-red-700 font-italic mb-5"
                                 v-for="(error, index) in backendErrMsg.dv_year" :key="index">{{ error }}</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-2 mt-2">
+                        <div>
+                            <label for="gross" class="block mb-1 text-md font-bold text-gray-600">Gross Amount</label>
+                            <div class="relative">
+                                <input type="number" min="0" step="0.01" name="gross" id="gross"
+                                    class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                                    v-model="formData.dv_gross" autocomplete="off"
+                                    :disabled="store.user?.user.roles[0].name !== 'accounting' || !formData.iar">
+                            </div>
+                            <span class="text-sm text-red-700 font-italic mb-5"
+                                v-for="(error, index) in backendErrMsg.dv_gross" :key="index">{{ error }}</span>
+                        </div>
+                        
+                        <div>
+                            <label for="tax" class="block mb-1 text-md font-bold text-gray-600">Tax</label>
+                            <div class="relative">
+                                <input type="number" min="0" step="0.01" name="tax" id="tax"
+                                    class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                                    v-model="formData.dv_tax" autocomplete="off"
+                                    :disabled="store.user?.user.roles[0].name !== 'accounting' || !formData.iar">
+                            </div>
+                            <span class="text-sm text-red-700 font-italic mb-5"
+                                v-for="(error, index) in backendErrMsg.dv_tax" :key="index">{{ error }}</span>
+                        </div>
+
+                        <div>
+                            <label for="retention" class="block mb-1 text-md font-bold text-gray-600">Retention</label>
+                            <div class="relative">
+                                <input type="number" min="0" step="0.01" name="retention" id="retention"
+                                    class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                                    v-model="formData.dv_retention" autocomplete="off"
+                                    :disabled="store.user?.user.roles[0].name !== 'accounting' || !formData.iar">
+                            </div>
+                            <span class="text-sm text-red-700 font-italic mb-5"
+                                v-for="(error, index) in backendErrMsg.dv_retention" :key="index">{{ error }}</span>
+                        </div>
+
+                        <div>
+                            <label for="penalty" class="block mb-1 text-md font-bold text-gray-600">Penalty</label>
+                            <div class="relative">
+                                <input type="number" min="0" step="0.01" name="penalty" id="penalty"
+                                    class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                                    v-model="formData.dv_penalty" autocomplete="off"
+                                    :disabled="store.user?.user.roles[0].name !== 'accounting' || !formData.iar">
+                            </div>
+                            <span class="text-sm text-red-700 font-italic mb-5"
+                                v-for="(error, index) in backendErrMsg.dv_penalty" :key="index">{{ error }}</span>
                         </div>
                     </div>
 

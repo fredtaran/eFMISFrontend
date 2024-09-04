@@ -353,6 +353,7 @@ watch(() => formData.iar, async () => {
                     'Authorization': 'Bearer ' + store.user.token
                 }
             }).then((response) => {
+                console.log(response)
                 formData.dv_no = response.data.data
             })
         } catch (err) {
@@ -363,6 +364,8 @@ watch(() => formData.iar, async () => {
                 icon: "error"
             })
         }
+    } else {
+        formData.dv_no = ""
     }
     dv_loader.value = false
 })

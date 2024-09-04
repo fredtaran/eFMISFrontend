@@ -11,7 +11,6 @@ import apiClient from '@/services/apiClient'
 import { useUserStore } from '@/store'
 import Swal from 'sweetalert2'
 import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
 
 // Initialize store
 const store = useUserStore()

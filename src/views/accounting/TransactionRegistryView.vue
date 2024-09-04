@@ -524,7 +524,7 @@ watch(() => formData.dv_amount, () => {
                                 <option value="">--- Please select an account ---</option>
                                 <option v-for="account in uacs" :key="account.id" :value="account.id">{{
                                     account.title
-                                    }}</option>
+                                }}</option>
                             </select>
                         </div>
                     </div>
@@ -655,7 +655,8 @@ watch(() => formData.dv_amount, () => {
                                 <input type="text" name="dv_amount" id="dv_amount"
                                     class="block text-sm p-2 w-full rounded-md border border-gray-40"
                                     v-model="formData.dv_amount" autocomplete="off"
-                                    :disabled="store.user?.user.roles[0].name !== 'accounting' || formData.iar" @focusout="getDvNumber">
+                                    :disabled="store.user?.user.roles[0].name !== 'accounting' || formData.iar"
+                                    @focusout="getDvNumber">
                             </div>
                             <span class="text-sm text-red-700 font-italic mb-5"
                                 v-for="(error, index) in backendErrMsg.dv_amount" :key="index">{{ error }}</span>
@@ -700,7 +701,21 @@ watch(() => formData.dv_amount, () => {
                             <span class="text-sm text-red-700 font-italic mb-5"
                                 v-for="(error, index) in backendErrMsg.dv_year" :key="index">{{ error }}</span>
                         </div>
+                    </div>
 
+                    <div class="grid grid-cols-4 gap-2 mt-2">
+                        <div>
+                            <label for="gross" class="block mb-1 text-md font-bold text-gray-600">Gross Amount</label>
+                            <div class="relative">
+                                <input type="number" min="0" step="0.01" name="gross" id="gross"
+                                    class="block text-sm p-2 w-full rounded-md border border-gray-40"
+                                    v-model="formData.dv_gross" autocomplete="off"
+                                    :disabled="store.user?.user.roles[0].name !== 'accounting' || formData.iar">
+                            </div>
+                            <span class="text-sm text-red-700 font-italic mb-5"
+                                v-for="(error, index) in backendErrMsg.dv_gross" :key="index">{{ error }}</span>
+                        </div>
+                        
                         <div>
                             <label for="tax" class="block mb-1 text-md font-bold text-gray-600">Tax</label>
                             <div class="relative">
