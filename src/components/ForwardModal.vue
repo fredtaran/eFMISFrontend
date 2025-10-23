@@ -137,7 +137,7 @@ onMounted(() => {
                             <option value="" class="block text-sm">--- Please select the user to forward ---</option>
                             <option v-for="user in usersExceptSuperadmin" :key="user.id" :value="user.id"
                                 class="flex justify-between block text-md">
-                                {{ user.lastname }}, {{ user.firstname }} - {{ user.division.shorthand }} - {{ String(user.roles[0]?.name).toUpperCase() }}
+                                {{ user.lastname }}, {{ user.firstname }} - {{ String(user.roles[0]?.name).toUpperCase() }}
                             </option>
                         </select>
                     </div>
